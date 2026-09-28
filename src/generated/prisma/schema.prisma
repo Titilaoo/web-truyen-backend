@@ -1,0 +1,304 @@
+generator client {
+  provider     = "prisma-client-js"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+// ======================================================
+// CHAPTERS
+// ======================================================
+
+model chapters {
+  id           String    @id @db.VarChar(50)
+  story_id     String    @db.VarChar(50)
+  number       Int
+  title        String?   @db.VarChar(255)
+  pages        Json
+  created_at   DateTime? @default(now()) @db.DateTime(0)
+  last_updated DateTime? @default(now()) @db.DateTime(0)
+  content      String    @db.LongText
+
+  stories stories @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "chapters_ibfk_1")
+
+  history_reading history_reading[]
+  notifications   notifications[]
+
+  @@unique([story_id, number], map: "unique_story_chapter_number")
+}
+
+// ======================================================
+// GENRES
+// ======================================================
+
+model genres {
+  id   String @id @db.VarChar(50)
+  name String @db.VarChar(100)
+  slug String @db.VarChar(100)
+
+  story_genres story_genres[]
+}
+
+// ======================================================
+// STORIES
+// ======================================================
+
+model stories {
+  id                String             @id @db.VarChar(50)
+  slug              String             @unique(map: "slug") @db.VarChar(255)
+  title             String             @unique(map: "title") @db.VarChar(255)
+  summary           String?            @default("...") @db.VarChar(255)
+  cover             String?            @db.VarChar(500)
+  author            String?            @db.VarChar(150)
+  status            stories_status?    @default(Ongoing)
+  rating            Decimal?           @default(0.00) @db.Decimal(3, 2)
+  total_views       BigInt?            @default(0)
+  bookmark_count    Int?               @default(0)
+  total_chapters    Int?               @default(0)
+  created_at        DateTime?          @default(now()) @db.DateTime(0)
+  last_updated      DateTime?          @default(now()) @db.DateTime(0)
+  alternative_title String?            @db.VarChar(255)
+  story_type        stories_story_type
+  rating_average    Decimal?           @default(0.00) @db.Decimal(3, 2)
+
+  chapters     chapters[]
+  story_genres story_genres[]
+
+  bookmarks       bookmarks[]
+  ratings         ratings[]
+  history_reading history_reading[]
+  comments        comments[]
+  notifications   notifications[]
+}
+
+// ======================================================
+// STORY GENRES
+// ======================================================
+
+model story_genres {
+  id       String @id @db.VarChar(50)
+  story_id String @db.VarChar(50)
+  genre_id String @db.VarChar(50)
+
+  stories stories @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "story_genres_ibfk_1")
+  genres  genres  @relation(fields: [genre_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "story_genres_ibfk_2")
+
+  @@unique([story_id, genre_id], map: "unique_story_genre")
+  @@index([genre_id], map: "genre_id")
+}
+
+// ======================================================
+// USERS
+// ======================================================
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model users {
+  idUser      Int      @id @unique(map: "idusers_UNIQUE") @default(autoincrement())
+  userName    String   @unique(map: "userName_UNIQUE") @db.VarChar(50)
+  email       String   @unique(map: "emali_UNIQUE") @db.VarChar(45)
+  avatar      String?  @db.VarChar(255)
+  create_at   DateTime @db.Date
+  last_update DateTime @db.Date
+  password    String   @db.VarChar(45)
+
+  role_id   String @db.VarChar(50)
+  status_id String @db.VarChar(50)
+
+  roles    user_roles  @relation(fields: [role_id], references: [id])
+  statuses user_status @relation(fields: [status_id], references: [id])
+
+  refresh_tokens  refresh_tokens[]
+  history_reading history_reading[]
+  bookmarks       bookmarks[]
+  ratings         ratings[]
+  comments        comments[]
+
+  notifications        notifications[] @relation("UserNotifications")
+  source_notifications notifications[] @relation("SourceUserNotifications")
+}
+
+// ======================================================
+// REFRESH TOKENS
+// ======================================================
+
+model refresh_tokens {
+  id         String    @id @db.VarChar(50)
+  token_hash String    @db.VarChar(255)
+  user_id    Int
+  expires_at DateTime  @db.DateTime(0)
+  revoked_at DateTime? @db.DateTime(0)
+  created_at DateTime  @default(now()) @db.DateTime(0)
+
+  users users @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "refresh_tokens_ibfk_1")
+
+  @@index([user_id], map: "user_id")
+}
+
+// ======================================================
+// HISTORY READING
+// ======================================================
+
+model history_reading {
+  id           String   @id @db.VarChar(50)
+  user_id      Int
+  story_id     String   @db.VarChar(50)
+  chapter_id   String   @db.VarChar(50)
+  last_read_at DateTime @db.DateTime(0)
+
+  users    users    @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "history_reading_ibfk_1")
+  stories  stories  @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "history_reading_ibfk_2")
+  chapters chapters @relation(fields: [chapter_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "history_reading_ibfk_3")
+
+  @@unique([user_id, story_id], map: "unique_user_story_history")
+  @@index([story_id], map: "story_id")
+  @@index([chapter_id], map: "chapter_id")
+}
+
+// ======================================================
+// BOOKMARKS
+// ======================================================
+
+model bookmarks {
+  id           String   @id @db.VarChar(50)
+  user_id      Int
+  created_at   DateTime @default(now()) @db.DateTime(0)
+  last_updated DateTime @default(now()) @db.DateTime(0)
+  story_id     String   @db.VarChar(50)
+
+  users   users   @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "bookmarks_ibfk_1")
+  stories stories @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "bookmarks_ibfk_2")
+
+  @@unique([user_id, story_id], map: "unique_user_story_bookmark")
+  @@index([story_id], map: "story_id")
+}
+
+// ======================================================
+// RATINGS
+// ======================================================
+
+model ratings {
+  id           String   @id @db.VarChar(50)
+  score        Int
+  created_at   DateTime @default(now()) @db.DateTime(0)
+  last_updated DateTime @default(now()) @db.DateTime(0)
+  user_id      Int
+  story_id     String   @db.VarChar(50)
+
+  users   users   @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "ratings_ibfk_1")
+  stories stories @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "ratings_ibfk_2")
+
+  @@unique([user_id, story_id], map: "unique_user_story_rating")
+  @@index([story_id], map: "story_id")
+}
+
+// ======================================================
+// COMMENTS
+// ======================================================
+
+model comments {
+  id         String   @id @db.VarChar(50)
+  user_id    Int
+  story_id   String   @db.VarChar(50)
+  parent_id  String?  @db.VarChar(50)
+  content    String   @db.Text
+  created_at DateTime @default(now()) @db.DateTime(0)
+
+  users   users   @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_1")
+  stories stories @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_2")
+
+  parent  comments?  @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  replies comments[] @relation("CommentReplies")
+
+  notifications notifications[]
+
+  @@index([user_id], map: "user_id")
+  @@index([story_id], map: "story_id")
+  @@index([parent_id], map: "parent_id")
+}
+
+// ======================================================
+// NOTIFICATIONS
+// ======================================================
+
+model notifications {
+  id             String             @id @db.VarChar(50)
+  user_id        Int
+  source_user_id Int?
+  type           notifications_type
+  title          String             @db.VarChar(255)
+  message        String             @db.Text
+  is_read        Boolean            @default(false)
+  created_at     DateTime           @default(now()) @db.DateTime(0)
+  related_id     String?            @db.VarChar(50)
+  story_id       String?            @db.VarChar(50)
+  chapter_id     String?            @db.VarChar(50)
+  comment_id     String?            @db.VarChar(50)
+
+  users       users     @relation("UserNotifications", fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "notifications_ibfk_1")
+  source_user users?    @relation("SourceUserNotifications", fields: [source_user_id], references: [idUser], onDelete: SetNull, onUpdate: NoAction, map: "notifications_ibfk_2")
+  stories     stories?  @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_ibfk_3")
+  chapters    chapters? @relation(fields: [chapter_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_ibfk_4")
+  comments    comments? @relation(fields: [comment_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notifications_ibfk_5")
+
+  @@index([user_id], map: "user_id")
+  @@index([source_user_id], map: "source_user_id")
+  @@index([story_id], map: "story_id")
+  @@index([chapter_id], map: "chapter_id")
+  @@index([comment_id], map: "comment_id")
+}
+
+// ======================================================
+// USER ROLES
+// ======================================================
+
+model user_roles {
+  id    String          @id @db.VarChar(50)
+  name  user_roles_name @unique
+  users users[]
+}
+
+// ======================================================
+// USER STATUS
+// ======================================================
+
+model user_status {
+  id    String           @id @db.VarChar(50)
+  name  user_status_name @unique
+  users users[]
+}
+
+// ======================================================
+// ENUMS
+// ======================================================
+
+enum stories_status {
+  Ongoing
+  Completed
+  Hiatus
+}
+
+enum stories_story_type {
+  Comic
+  Novel
+}
+
+enum notifications_type {
+  new_chapter
+  comment_reply
+  system
+}
+
+enum user_roles_name {
+  user
+  moderator
+  admin
+}
+
+enum user_status_name {
+  active
+  inactive
+  ban
+}

@@ -1,6 +1,6 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
   moduleFormat = "cjs"
 }
 
@@ -102,7 +102,7 @@ model users {
   avatar      String?  @db.VarChar(255)
   create_at   DateTime @db.Date
   last_update DateTime @db.Date
-  password    String   @db.VarChar(45)
+  password    String   @db.VarChar(255)
 
   role_id   String @db.VarChar(50)
   status_id String @db.VarChar(50)

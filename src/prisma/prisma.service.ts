@@ -18,5 +18,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
   async onModuleInit() {
     await this.$connect();
     console.log('✅ Prisma connected to MySQL');
+
+    const test = await this.user_roles.count();
+    console.log(`📊 user_roles: ${test} records`);
   }
 }

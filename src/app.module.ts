@@ -4,9 +4,25 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { UserModule } from './user/user.module';
 import { AuthModule } from './auth/auth.module';
+import { GenresModule } from './genres/genres.module';
+import { StoriesModule } from './stories/stories.module';
+import { ChaptersModule } from './chapters/chapters.module';
+import { BookmarksModule } from './bookmarks/bookmarks.module';
+import { RatingsModule } from './ratings/ratings.module';
+import { HistoryModule } from './history/history.module';
 
 @Module({
-  imports: [PrismaModule, UserModule, AuthModule],
+  imports: [
+    PrismaModule,
+    UserModule,
+    AuthModule,
+    GenresModule,
+    StoriesModule,
+    ChaptersModule,
+    BookmarksModule,
+    RatingsModule,
+    HistoryModule,
+  ],
   controllers: [AppController],
   providers: [AppService, UserModule],
 })

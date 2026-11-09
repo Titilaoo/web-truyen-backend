@@ -18,7 +18,7 @@ POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "user01@mytruyen.com",
+  "email": "admin04@mytruyen.com",
   "password": "123456"
 }
 
@@ -68,6 +68,192 @@ Content-Type: application/json
 
 ### Xóa user vừa tạo để dọn dữ liệu test (chỉ admin)
 DELETE {{baseUrl}}/users/{{createUser.response.body.$.data.idUser}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách thể loại (công khai, có thể lọc bằng ?q=)
+GET {{baseUrl}}/genres
+
+### Tạo thể loại (chỉ admin)
+# @name createGenre
+POST {{baseUrl}}/genres
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Hai"
+}
+
+### Chi tiết thể loại vừa tạo (công khai)
+GET {{baseUrl}}/genres/{{createGenre.response.body.$.data.id}}
+
+### Cập nhật thể loại vừa tạo (chỉ admin)
+PATCH {{baseUrl}}/genres/{{createGenre.response.body.$.data.id}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Hành Động Mới"
+}
+
+### Xóa thể loại vừa tạo để dọn dữ liệu test (chỉ admin)
+DELETE {{baseUrl}}/genres/{{createGenre.response.body.$.data.id}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách truyện (công khai, phân trang + lọc)
+GET {{baseUrl}}/stories?page=1&limit=20&search=&genre=&type=&status=&sort=
+
+### Ví dụ lọc theo thể loại + trạng thái + sắp xếp
+GET {{baseUrl}}/stories?page=1&limit=20&genre=fantasy&status=Ongoing&sort=popular
+
+### Tạo truyện (chỉ admin)
+# @name createStory
+POST {{baseUrl}}/stories
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Truyện Test {{testId}}",
+  "type": "Comic",
+  "status": "Ongoing",
+  "author": "Tác giả test",
+  "summary": "Tóm tắt truyện test",
+  "cover": "https://picsum.photos/300/400",
+  "genreIds": ["Fantasy"]
+}
+
+### Tạo truyện tối giản (chỉ title + genreIds, type mặc định Comic)
+POST {{baseUrl}}/stories
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Naruto",
+  "genreIds": ["6f1c2c3e-0000-4000-8000-000000000001"]
+}
+
+### Chi tiết truyện vừa tạo theo slug (công khai)
+GET {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}
+
+### Cập nhật truyện vừa tạo (chỉ admin)
+PATCH {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "status": "Completed",
+  "genreIds": ["Fantasy", "Action"]
+}
+
+### Xóa truyện vừa tạo để dọn dữ liệu test (chỉ admin)
+DELETE {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách chương của truyện (công khai)
+GET {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}/chapters?page=1&limit=10&order=asc
+
+### Thêm chương cho truyện tranh (Comic) — dùng pages (chỉ admin)
+# @name createComicChapter
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}/chapters
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Chương mở đầu",
+  "pages": [
+    "https://picsum.photos/800/1200?1",
+    "https://picsum.photos/800/1200?2"
+  ]
+}
+
+### Thêm chương cho truyện chữ (Novel) — dùng content (chỉ admin)
+# @name createNovelChapter
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}/chapters
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "number": 1,
+  "title": "Chương 1",
+  "content": "Nội dung chương 1..."
+}
+
+### Chi tiết chương (công khai)
+GET {{baseUrl}}/chapters/{{createComicChapter.response.body.$.data.id}}
+
+### Cập nhật chương (chỉ admin)
+PATCH {{baseUrl}}/chapters/{{createComicChapter.response.body.$.data.id}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "title": "Chương mở đầu (đã sửa)",
+  "pages": ["https://picsum.photos/800/1200?3"]
+}
+
+### Lưu chương đang đọc (cần đăng nhập, gọi lại để cập nhật)
+POST {{baseUrl}}/history
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "storyId": "{{createStory.response.body.$.data.id}}",
+  "chapterId": "{{createComicChapter.response.body.$.data.id}}"
+}
+
+### Chương đang đọc dở của một truyện (đọc tiếp)
+GET {{baseUrl}}/history/{{createStory.response.body.$.data.slug}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách truyện đã đọc
+GET {{baseUrl}}/history?page=1&limit=10
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Chấm điểm truyện vừa tạo (cần đăng nhập, gọi lại là đổi điểm)
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/ratings
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "score": 5
+}
+
+### Điểm của tôi cho truyện
+GET {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/ratings/me
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách đánh giá của truyện (công khai)
+GET {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/ratings?page=1&limit=10
+
+### Bỏ đánh giá của tôi
+DELETE {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/ratings
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Bookmark truyện vừa tạo (cần đăng nhập, gọi lại vẫn an toàn)
+POST {{baseUrl}}/bookmarks
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "storyId": "{{createStory.response.body.$.data.id}}"
+}
+
+### Kiểm tra đã bookmark chưa (dùng slug hoặc id)
+GET {{baseUrl}}/bookmarks/{{createStory.response.body.$.data.slug}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách bookmark của tôi
+GET {{baseUrl}}/bookmarks?page=1&limit=10
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Bỏ bookmark truyện vừa tạo
+DELETE {{baseUrl}}/bookmarks/{{createStory.response.body.$.data.id}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Tăng lượt xem của truyện (công khai, dùng slug)
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/view
+
+### Xóa chương để dọn dữ liệu test (chỉ admin)
+DELETE {{baseUrl}}/chapters/{{createComicChapter.response.body.$.data.id}}
 Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
 
 ### Làm mới access token (refresh token cũ sẽ bị thu hồi)

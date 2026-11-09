@@ -1,0 +1,305 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { randomUUID } from 'crypto';
+
+import { PrismaService } from '../prisma/prisma.service';
+import { StoriesService } from '../stories/stories.service';
+import { Prisma } from '../generated/prisma/client';
+import { CreateChapterDto } from './dto/create-chapter.dto';
+import { UpdateChapterDto } from './dto/update-chapter.dto';
+import { QueryChaptersDto } from './dto/query-chapters.dto';
+
+// Danh sách chương không kèm content/pages để nhẹ response
+const CHAPTER_SELECT = {
+  id: true,
+  story_id: true,
+  number: true,
+  title: true,
+  created_at: true,
+  last_updated: true,
+} as const;
+
+const CHAPTER_DETAIL_SELECT = {
+  ...CHAPTER_SELECT,
+  content: true,
+  pages: true,
+  stories: {
+    select: {
+      id: true,
+      slug: true,
+      title: true,
+      story_type: true,
+      total_views: true,
+    },
+  },
+} as const;
+
+type ChapterPayload = Prisma.chaptersGetPayload<{
+  select: typeof CHAPTER_SELECT;
+}>;
+type ChapterDetailPayload = Prisma.chaptersGetPayload<{
+  select: typeof CHAPTER_DETAIL_SELECT;
+}>;
+
+@Injectable()
+export class ChaptersService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storiesService: StoriesService,
+  ) {}
+
+  // Danh sách chương của một truyện (công khai, có phân trang)
+  async findAllByStory(storyId: string, query: QueryChaptersDto) {
+    await this.ensureStoryExists(storyId);
+
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+
+    const [chapters, total] = await Promise.all([
+      this.prisma.chapters.findMany({
+        where: { story_id: storyId },
+        orderBy: { number: query.order === 'desc' ? 'desc' : 'asc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: CHAPTER_SELECT,
+      }),
+      this.prisma.chapters.count({ where: { story_id: storyId } }),
+    ]);
+
+    return {
+      items: chapters.map((chapter) => this.toChapterResponse(chapter)),
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // Chi tiết chương kèm nội dung (novel) hoặc danh sách trang (comic)
+  // Mỗi lần xem chương sẽ tự tăng total_views của truyện
+  async findOne(id: string) {
+    const chapter = await this.prisma.chapters.findUnique({
+      where: { id },
+      select: CHAPTER_DETAIL_SELECT,
+    });
+
+    if (!chapter) {
+      throw new NotFoundException('Không tìm thấy chương');
+    }
+
+    const totalViews = await this.storiesService.incrementViewsById(
+      chapter.stories.id,
+    );
+
+    return this.toChapterDetailResponse(chapter, totalViews);
+  }
+
+  // Admin thêm chương cho truyện
+  async create(storyId: string, createChapterDto: CreateChapterDto) {
+    const story = await this.prisma.stories.findUnique({
+      where: { id: storyId },
+      select: { id: true, story_type: true },
+    });
+
+    if (!story) {
+      throw new NotFoundException('Không tìm thấy truyện');
+    }
+
+    const pages = createChapterDto.pages ?? [];
+    const content = createChapterDto.content?.trim() ?? '';
+
+    // Novel dùng content, Comic dùng pages (cột JSON trong bảng chapters)
+    if (story.story_type === 'Comic' && pages.length === 0) {
+      throw new BadRequestException(
+        'Truyện tranh cần danh sách trang (pages)',
+      );
+    }
+
+    if (story.story_type === 'Novel' && !content) {
+      throw new BadRequestException('Truyện chữ cần nội dung (content)');
+    }
+
+    const number =
+      createChapterDto.number ?? (await this.getNextNumber(storyId));
+
+    await this.assertNumberAvailable(storyId, number);
+
+    const chapter = await this.prisma.$transaction(async (tx) => {
+      const created = await tx.chapters.create({
+        data: {
+          id: randomUUID(),
+          story_id: storyId,
+          number,
+          title: createChapterDto.title,
+          content,
+          pages,
+          created_at: new Date(),
+          last_updated: new Date(),
+        },
+        select: CHAPTER_DETAIL_SELECT,
+      });
+
+      await this.syncStoryStats(tx, storyId);
+
+      return created;
+    });
+
+    return this.toChapterDetailResponse(chapter);
+  }
+
+  // Admin cập nhật chương
+  async update(id: string, updateChapterDto: UpdateChapterDto) {
+    const chapter = await this.prisma.chapters.findUnique({
+      where: { id },
+      select: { id: true, story_id: true },
+    });
+
+    if (!chapter) {
+      throw new NotFoundException('Không tìm thấy chương');
+    }
+
+    const data: Prisma.chaptersUpdateInput = { last_updated: new Date() };
+
+    if (updateChapterDto.number !== undefined) {
+      await this.assertNumberAvailable(
+        chapter.story_id,
+        updateChapterDto.number,
+        id,
+      );
+      data.number = updateChapterDto.number;
+    }
+
+    if (updateChapterDto.title !== undefined) {
+      data.title = updateChapterDto.title;
+    }
+
+    if (updateChapterDto.content !== undefined) {
+      data.content = updateChapterDto.content;
+    }
+
+    if (updateChapterDto.pages !== undefined) {
+      data.pages = updateChapterDto.pages;
+    }
+
+    const updated = await this.prisma.chapters.update({
+      where: { id },
+      data,
+      select: CHAPTER_DETAIL_SELECT,
+    });
+
+    return this.toChapterDetailResponse(updated);
+  }
+
+  // Admin xóa chương
+  async delete(id: string) {
+    const chapter = await this.prisma.chapters.findUnique({
+      where: { id },
+      select: CHAPTER_SELECT,
+    });
+
+    if (!chapter) {
+      throw new NotFoundException('Không tìm thấy chương');
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.chapters.delete({ where: { id } });
+      await this.syncStoryStats(tx, chapter.story_id);
+    });
+
+    return this.toChapterResponse(chapter);
+  }
+
+  private async ensureStoryExists(storyId: string) {
+    const story = await this.prisma.stories.findUnique({
+      where: { id: storyId },
+      select: { id: true },
+    });
+
+    if (!story) {
+      throw new NotFoundException('Không tìm thấy truyện');
+    }
+  }
+
+  private async getNextNumber(storyId: string) {
+    const lastChapter = await this.prisma.chapters.findFirst({
+      where: { story_id: storyId },
+      orderBy: { number: 'desc' },
+      select: { number: true },
+    });
+
+    return (lastChapter?.number ?? 0) + 1;
+  }
+
+  private async assertNumberAvailable(
+    storyId: string,
+    number: number,
+    excludeId?: string,
+  ) {
+    const existing = await this.prisma.chapters.findFirst({
+      where: {
+        story_id: storyId,
+        number,
+        ...(excludeId ? { id: { not: excludeId } } : {}),
+      },
+      select: { id: true },
+    });
+
+    if (existing) {
+      throw new ConflictException(`Chương ${number} đã tồn tại`);
+    }
+  }
+
+  // Cập nhật total_chapters và last_updated của truyện sau khi thêm/xóa chương
+  private async syncStoryStats(tx: Prisma.TransactionClient, storyId: string) {
+    const totalChapters = await tx.chapters.count({
+      where: { story_id: storyId },
+    });
+
+    await tx.stories.update({
+      where: { id: storyId },
+      data: { total_chapters: totalChapters, last_updated: new Date() },
+    });
+  }
+
+  private toChapterResponse(chapter: ChapterPayload) {
+    return {
+      id: chapter.id,
+      storyId: chapter.story_id,
+      number: chapter.number,
+      title: chapter.title,
+      createdAt: chapter.created_at,
+      lastUpdated: chapter.last_updated,
+    };
+  }
+
+  private toChapterDetailResponse(
+    chapter: ChapterDetailPayload,
+    totalViews?: number,
+  ) {
+    return {
+      ...this.toChapterResponse(chapter),
+      content: chapter.content,
+      pages: this.toPages(chapter.pages),
+      story: {
+        id: chapter.stories.id,
+        slug: chapter.stories.slug,
+        title: chapter.stories.title,
+        type: chapter.stories.story_type,
+        totalViews: totalViews ?? Number(chapter.stories.total_views ?? 0),
+      },
+    };
+  }
+
+  // Cột pages là JSON: chỉ lấy các phần tử dạng chuỗi
+  private toPages(value: Prisma.JsonValue): string[] {
+    return Array.isArray(value)
+      ? value.filter((page): page is string => typeof page === 'string')
+      : [];
+  }
+}

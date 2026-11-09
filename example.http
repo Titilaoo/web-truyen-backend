@@ -1,0 +1,101 @@
+@baseUrl = http://localhost:4000/api
+@testId = {{$guid}}
+
+### Đăng ký tài khoản đọc truyện (tạo user mới mỗi lần chạy)
+# @name registerReader
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "userName": "user01",
+  "email": "user01@mytruyen.com",
+  "password": "12345678"
+}
+
+### Đăng nhập bằng tài khoản admin được tạo từ prisma/seed.ts
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "user01@mytruyen.com",
+  "password": "123456"
+}
+
+### Lấy thông tin tài khoản hiện tại
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách user (chỉ admin)
+GET {{baseUrl}}/users?page=1&limit=10
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Tạo user (chỉ admin)
+# @name createUser
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "userName": "crud_{{testId}}",
+  "email": "crud_{{testId}}@example.com",
+  "password": "Reader123!"
+}
+
+### Lấy user vừa tạo (chỉ admin)
+GET {{baseUrl}}/users/{{createUser.response.body.$.data.idUser}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+
+### User tự cập nhật thông tin của mình (không cần quyền admin)
+# @name updateMyProfile
+PATCH {{baseUrl}}/users/me
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "userName": "newName123"
+}
+
+### Cập nhật user vừa tạo (chỉ admin)
+PATCH {{baseUrl}}/users/{{createUser.response.body.$.data.idUser}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "userName": "updated_{{testId}}"
+}
+
+### Xóa user vừa tạo để dọn dữ liệu test (chỉ admin)
+DELETE {{baseUrl}}/users/{{createUser.response.body.$.data.idUser}}
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Làm mới access token (refresh token cũ sẽ bị thu hồi)
+# @name refreshSession
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{adminLogin.response.body.$.data.refreshToken}}"
+}
+
+### Kiểm tra access token mới
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{refreshSession.response.body.$.data.accessToken}}
+
+### Đăng xuất phiên hiện tại (server thu hồi refresh token)
+# @name logoutSession
+POST {{baseUrl}}/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshSession.response.body.$.data.refreshToken}}"
+}
+
+### Kiểm tra refresh token đã đăng xuất không thể dùng lại (kỳ vọng HTTP 401)
+POST {{baseUrl}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshSession.response.body.$.data.refreshToken}}"
+}

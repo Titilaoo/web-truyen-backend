@@ -1,6 +1,6 @@
 import { PrismaClient } from '../src/generated/prisma/client';
 import { PrismaMariaDb } from '@prisma/adapter-mariadb';
-
+import * as bcrypt from 'bcrypt';
 const adapter = new PrismaMariaDb({
   host: process.env.DB_HOST!,
   port: Number(process.env.DB_PORT),
@@ -12,6 +12,8 @@ const adapter = new PrismaMariaDb({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  const hashedPassword = await bcrypt.hash('123456', 10);
+
   console.log('🌱 Bắt đầu seed...');
 
   // =========================
@@ -112,7 +114,10 @@ async function main() {
       where: {
         email: `user${number}@mytruyen.com`,
       },
-      update: {},
+      update: {
+        password: hashedPassword,
+
+      },
       create: {
         userName: `user${number}`,
         email: `user${number}@mytruyen.com`,
@@ -121,7 +126,7 @@ async function main() {
         create_at: new Date(),
         last_update: new Date(),
 
-        password: '123456',
+        password: hashedPassword,
 
         role_id: 'user',
         status_id: 'active',
@@ -136,7 +141,9 @@ async function main() {
       where: {
         email: `admin${number}@mytruyen.com`,
       },
-      update: {},
+      update: {
+        password: hashedPassword,
+      },
       create: {
         userName: `admin${number}`,
         email: `admin${number}@mytruyen.com`,
@@ -145,7 +152,7 @@ async function main() {
         create_at: new Date(),
         last_update: new Date(),
 
-        password: '123456',
+        password: hashedPassword,
 
         role_id: 'admin',
         status_id: 'active',

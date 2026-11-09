@@ -1,18 +1,24 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+
+import {
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/createUser.dto';
+import { UpdateUserDto } from './dto/updateUser.dto';
+import { PaginationDto } from '../common/types/pagination.dto';
 
 import * as bcrypt from 'bcrypt';
-import { PaginationDto } from '../common/types/pagination.dto';
-import { UpdateUserDto } from './dto/updateUser.dto';
+
 @Injectable()
 export class UserService {
   constructor(private readonly prisma: PrismaService) { }
 
+  // Lấy danh sách user có phân trang
   async findAll(paginationDto: PaginationDto) {
     const page = paginationDto.page ?? 1;
     const limit = paginationDto.limit ?? 10;
-
     const skip = (page - 1) * limit;
 
     const [users, total] = await Promise.all([
@@ -27,15 +33,11 @@ export class UserService {
           last_update: true,
           roles: true,
           statuses: true,
-
-
-        }
+        },
       }),
 
       this.prisma.users.count(),
     ]);
-
-    const totalPages = Math.ceil(total / limit);
 
     return {
       items: users,
@@ -43,15 +45,15 @@ export class UserService {
         page,
         limit,
         total,
-        totalPages,
+        totalPages: Math.ceil(total / limit),
       },
     };
   }
+
+  // Lấy thông tin một user
   async FindOne(id: number) {
-    const userToId = await this.prisma.users.findUniqueOrThrow({
-      where: {
-        idUser: id
-      },
+    const user = await this.prisma.users.findUnique({
+      where: { idUser: id },
       select: {
         idUser: true,
         userName: true,
@@ -60,31 +62,32 @@ export class UserService {
         last_update: true,
         roles: true,
         statuses: true,
-
-
-      }
+      },
     });
-    if (!userToId) {
+
+    if (!user) {
       throw new NotFoundException('Không tìm thấy user');
     }
-    return userToId;
+
+    return user;
   }
 
-  async create(CreateUserDto: CreateUserDto) {
-
+  // Tạo user
+  async create(createUserDto: CreateUserDto) {
     const hashedPassword = await bcrypt.hash(
-      CreateUserDto.password, 10
-    )
+      createUserDto.password,
+      10,
+    );
 
     return this.prisma.users.create({
       data: {
-        email: CreateUserDto.email,
-        userName: CreateUserDto.userName,
+        email: createUserDto.email,
+        userName: createUserDto.userName,
         password: hashedPassword,
         create_at: new Date(),
         last_update: new Date(),
-        role_id: "user",
-        status_id: "active",
+        role_id: 'user',
+        status_id: 'active',
       },
       select: {
         idUser: true,
@@ -94,62 +97,68 @@ export class UserService {
         last_update: true,
         roles: true,
         statuses: true,
-
-
-      }
-    })
-  }
-
-  async delete(id: number) {
-    const user = await this.prisma.users.findUnique({
-      where: {
-        idUser: id,
-      }
-    })
-    if (!user) {
-      throw new NotFoundException("Không tìm thấy user");
-    }
-    return this.prisma.users.delete({
-      where: {
-        idUser: id,
-      }
-    })
-
-  }
-
-  async update(id: number, updateUserDto: UpdateUserDto) {
-
-    const user = await this.prisma.users.findUnique({
-      where: {
-        idUser: id,
       },
     });
+  }
+
+  // Xóa user
+  async delete(id: number) {
+    const user = await this.prisma.users.findUnique({
+      where: { idUser: id },
+      select: { idUser: true },
+    });
+
     if (!user) {
       throw new NotFoundException('Không tìm thấy user');
     }
+
+    return this.prisma.users.delete({
+      where: { idUser: id },
+      select: {
+        idUser: true,
+        userName: true,
+        email: true,
+      },
+    });
+  }
+
+  // Cập nhật user
+  async update(id: number, updateUserDto: UpdateUserDto) {
+    const user = await this.prisma.users.findUnique({
+      where: { idUser: id },
+      select: { idUser: true },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Không tìm thấy user');
+    }
+
     const data: {
       userName?: string;
       email?: string;
       password?: string;
-
-    } = {};
+      last_update: Date;
+    } = {
+      last_update: new Date(),
+    };
 
     if (updateUserDto.userName !== undefined) {
       data.userName = updateUserDto.userName;
     }
+
     if (updateUserDto.email !== undefined) {
       data.email = updateUserDto.email;
     }
+
     if (updateUserDto.password !== undefined) {
       data.password = await bcrypt.hash(
-        updateUserDto.password, 10
-      )
+        updateUserDto.password,
+        10,
+      );
     }
 
     return this.prisma.users.update({
-      where: {
-        idUser: id,
-      },
+      where: { idUser: id },
       data,
       select: {
         idUser: true,
@@ -159,9 +168,7 @@ export class UserService {
         last_update: true,
         roles: true,
         statuses: true,
-
-
       },
-    })
+    });
   }
 }

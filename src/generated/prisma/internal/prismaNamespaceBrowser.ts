@@ -201,6 +201,7 @@ export const CommentsScalarFieldEnum = {
   id: 'id',
   user_id: 'user_id',
   story_id: 'story_id',
+  chapter_id: 'chapter_id',
   parent_id: 'parent_id',
   content: 'content',
   created_at: 'created_at'
@@ -372,6 +373,7 @@ export type ratingsOrderByRelevanceFieldEnum = (typeof ratingsOrderByRelevanceFi
 export const commentsOrderByRelevanceFieldEnum = {
   id: 'id',
   story_id: 'story_id',
+  chapter_id: 'chapter_id',
   parent_id: 'parent_id',
   content: 'content'
 } as const

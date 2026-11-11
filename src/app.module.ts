@@ -10,6 +10,8 @@ import { ChaptersModule } from './chapters/chapters.module';
 import { BookmarksModule } from './bookmarks/bookmarks.module';
 import { RatingsModule } from './ratings/ratings.module';
 import { HistoryModule } from './history/history.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { CommentsModule } from './comments/comments.module';
 
 @Module({
   imports: [
@@ -22,6 +24,8 @@ import { HistoryModule } from './history/history.module';
     BookmarksModule,
     RatingsModule,
     HistoryModule,
+    NotificationsModule,
+    CommentsModule,
   ],
   controllers: [AppController],
   providers: [AppService, UserModule],

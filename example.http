@@ -190,6 +190,70 @@ Content-Type: application/json
   "pages": ["https://picsum.photos/800/1200?3"]
 }
 
+### Bình luận chung của truyện (công khai, kèm câu trả lời)
+GET {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/comments?page=1&limit=10
+
+### Bình luận riêng của một chương (công khai)
+GET {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}/comments?chapterId={{createComicChapter.response.body.$.data.id}}&page=1&limit=10
+
+### Đăng bình luận cho một chương (cần đăng nhập)
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.id}}/comments
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "Chương này hay quá!",
+  "chapterId": "{{createComicChapter.response.body.$.data.id}}"
+}
+
+### Đăng bình luận chung của truyện (cần đăng nhập)
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/comments
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "Truyện hay quá!"
+}
+
+### Trả lời một bình luận (thay bằng parentId thật)
+POST {{baseUrl}}/stories/{{createStory.response.body.$.data.slug}}/comments
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "Cảm ơn bạn!",
+  "parentId": "1"
+}
+
+### Sửa bình luận của mình
+PATCH {{baseUrl}}/comments/1
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+Content-Type: application/json
+
+{
+  "content": "Nội dung đã sửa"
+}
+
+### Xoá bình luận (chủ sở hữu hoặc admin)
+DELETE {{baseUrl}}/comments/1
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Danh sách thông báo của tôi (cần đăng nhập)
+GET {{baseUrl}}/notifications?page=1&limit=10&isRead=false&type=system
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Số thông báo chưa đọc
+GET {{baseUrl}}/notifications/unread-count
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Đánh dấu một thông báo đã đọc (thay bằng id thật)
+PATCH {{baseUrl}}/notifications/1/read
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
+### Đánh dấu tất cả đã đọc
+PATCH {{baseUrl}}/notifications/read-all
+Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}
+
 ### Lưu chương đang đọc (cần đăng nhập, gọi lại để cập nhật)
 POST {{baseUrl}}/history
 Authorization: Bearer {{adminLogin.response.body.$.data.accessToken}}

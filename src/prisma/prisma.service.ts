@@ -10,6 +10,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit {
       user: process.env.DB_USER,
       password: process.env.DB_PASSWORD,
       database: process.env.DB_NAME,
+      // Kết nối TCP không TLS: cần cho phép tải RSA key của MySQL 8
+      allowPublicKeyRetrieval: true,
     });
 
     super({ adapter });

@@ -26,6 +26,7 @@ model chapters {
 
   history_reading history_reading[]
   notifications   notifications[]
+  comments        comments[]
 
   @@unique([story_id, number], map: "unique_story_chapter_number")
 }
@@ -202,12 +203,14 @@ model comments {
   id         String   @id @db.VarChar(50)
   user_id    Int
   story_id   String   @db.VarChar(50)
+  chapter_id String?  @db.VarChar(50)
   parent_id  String?  @db.VarChar(50)
   content    String   @db.Text
   created_at DateTime @default(now()) @db.DateTime(0)
 
-  users   users   @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_1")
-  stories stories @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_2")
+  users    users     @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_1")
+  stories  stories   @relation(fields: [story_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_2")
+  chapters chapters? @relation(fields: [chapter_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_3")
 
   parent  comments?  @relation("CommentReplies", fields: [parent_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   replies comments[] @relation("CommentReplies")
@@ -216,6 +219,7 @@ model comments {
 
   @@index([user_id], map: "user_id")
   @@index([story_id], map: "story_id")
+  @@index([chapter_id], map: "chapter_id")
   @@index([parent_id], map: "parent_id")
 }
 

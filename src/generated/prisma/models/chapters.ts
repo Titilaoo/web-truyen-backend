@@ -239,6 +239,7 @@ export type chaptersWhereInput = {
   stories?: Prisma.XOR<Prisma.StoriesScalarRelationFilter, Prisma.storiesWhereInput>
   history_reading?: Prisma.History_readingListRelationFilter
   notifications?: Prisma.NotificationsListRelationFilter
+  comments?: Prisma.CommentsListRelationFilter
 }
 
 export type chaptersOrderByWithRelationInput = {
@@ -253,6 +254,7 @@ export type chaptersOrderByWithRelationInput = {
   stories?: Prisma.storiesOrderByWithRelationInput
   history_reading?: Prisma.history_readingOrderByRelationAggregateInput
   notifications?: Prisma.notificationsOrderByRelationAggregateInput
+  comments?: Prisma.commentsOrderByRelationAggregateInput
   _relevance?: Prisma.chaptersOrderByRelevanceInput
 }
 
@@ -272,6 +274,7 @@ export type chaptersWhereUniqueInput = Prisma.AtLeast<{
   stories?: Prisma.XOR<Prisma.StoriesScalarRelationFilter, Prisma.storiesWhereInput>
   history_reading?: Prisma.History_readingListRelationFilter
   notifications?: Prisma.NotificationsListRelationFilter
+  comments?: Prisma.CommentsListRelationFilter
 }, "id" | "story_id_number">
 
 export type chaptersOrderByWithAggregationInput = {
@@ -315,6 +318,7 @@ export type chaptersCreateInput = {
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersUncheckedCreateInput = {
@@ -328,6 +332,7 @@ export type chaptersUncheckedCreateInput = {
   content: string
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersUpdateInput = {
@@ -341,6 +346,7 @@ export type chaptersUpdateInput = {
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersUncheckedUpdateInput = {
@@ -354,6 +360,7 @@ export type chaptersUncheckedUpdateInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersCreateManyInput = {
@@ -534,6 +541,22 @@ export type chaptersUpdateOneRequiredWithoutHistory_readingNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.chaptersUpdateToOneWithWhereWithoutHistory_readingInput, Prisma.chaptersUpdateWithoutHistory_readingInput>, Prisma.chaptersUncheckedUpdateWithoutHistory_readingInput>
 }
 
+export type chaptersCreateNestedOneWithoutCommentsInput = {
+  create?: Prisma.XOR<Prisma.chaptersCreateWithoutCommentsInput, Prisma.chaptersUncheckedCreateWithoutCommentsInput>
+  connectOrCreate?: Prisma.chaptersCreateOrConnectWithoutCommentsInput
+  connect?: Prisma.chaptersWhereUniqueInput
+}
+
+export type chaptersUpdateOneWithoutCommentsNestedInput = {
+  create?: Prisma.XOR<Prisma.chaptersCreateWithoutCommentsInput, Prisma.chaptersUncheckedCreateWithoutCommentsInput>
+  connectOrCreate?: Prisma.chaptersCreateOrConnectWithoutCommentsInput
+  upsert?: Prisma.chaptersUpsertWithoutCommentsInput
+  disconnect?: Prisma.chaptersWhereInput | boolean
+  delete?: Prisma.chaptersWhereInput | boolean
+  connect?: Prisma.chaptersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.chaptersUpdateToOneWithWhereWithoutCommentsInput, Prisma.chaptersUpdateWithoutCommentsInput>, Prisma.chaptersUncheckedUpdateWithoutCommentsInput>
+}
+
 export type chaptersCreateNestedOneWithoutNotificationsInput = {
   create?: Prisma.XOR<Prisma.chaptersCreateWithoutNotificationsInput, Prisma.chaptersUncheckedCreateWithoutNotificationsInput>
   connectOrCreate?: Prisma.chaptersCreateOrConnectWithoutNotificationsInput
@@ -560,6 +583,7 @@ export type chaptersCreateWithoutStoriesInput = {
   content: string
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersUncheckedCreateWithoutStoriesInput = {
@@ -572,6 +596,7 @@ export type chaptersUncheckedCreateWithoutStoriesInput = {
   content: string
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersCreateOrConnectWithoutStoriesInput = {
@@ -624,6 +649,7 @@ export type chaptersCreateWithoutHistory_readingInput = {
   content: string
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersUncheckedCreateWithoutHistory_readingInput = {
@@ -636,6 +662,7 @@ export type chaptersUncheckedCreateWithoutHistory_readingInput = {
   last_updated?: Date | string | null
   content: string
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersCreateOrConnectWithoutHistory_readingInput = {
@@ -664,6 +691,7 @@ export type chaptersUpdateWithoutHistory_readingInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersUncheckedUpdateWithoutHistory_readingInput = {
@@ -675,6 +703,75 @@ export type chaptersUncheckedUpdateWithoutHistory_readingInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
+}
+
+export type chaptersCreateWithoutCommentsInput = {
+  id: string
+  number: number
+  title?: string | null
+  pages: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string | null
+  last_updated?: Date | string | null
+  content: string
+  stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
+  history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
+}
+
+export type chaptersUncheckedCreateWithoutCommentsInput = {
+  id: string
+  story_id: string
+  number: number
+  title?: string | null
+  pages: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Date | string | null
+  last_updated?: Date | string | null
+  content: string
+  history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
+}
+
+export type chaptersCreateOrConnectWithoutCommentsInput = {
+  where: Prisma.chaptersWhereUniqueInput
+  create: Prisma.XOR<Prisma.chaptersCreateWithoutCommentsInput, Prisma.chaptersUncheckedCreateWithoutCommentsInput>
+}
+
+export type chaptersUpsertWithoutCommentsInput = {
+  update: Prisma.XOR<Prisma.chaptersUpdateWithoutCommentsInput, Prisma.chaptersUncheckedUpdateWithoutCommentsInput>
+  create: Prisma.XOR<Prisma.chaptersCreateWithoutCommentsInput, Prisma.chaptersUncheckedCreateWithoutCommentsInput>
+  where?: Prisma.chaptersWhereInput
+}
+
+export type chaptersUpdateToOneWithWhereWithoutCommentsInput = {
+  where?: Prisma.chaptersWhereInput
+  data: Prisma.XOR<Prisma.chaptersUpdateWithoutCommentsInput, Prisma.chaptersUncheckedUpdateWithoutCommentsInput>
+}
+
+export type chaptersUpdateWithoutCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
+  history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
+}
+
+export type chaptersUncheckedUpdateWithoutCommentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  story_id?: Prisma.StringFieldUpdateOperationsInput | string
+  number?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pages?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  content?: Prisma.StringFieldUpdateOperationsInput | string
+  history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
 }
 
@@ -688,6 +785,7 @@ export type chaptersCreateWithoutNotificationsInput = {
   content: string
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersUncheckedCreateWithoutNotificationsInput = {
@@ -700,6 +798,7 @@ export type chaptersUncheckedCreateWithoutNotificationsInput = {
   last_updated?: Date | string | null
   content: string
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
 }
 
 export type chaptersCreateOrConnectWithoutNotificationsInput = {
@@ -728,6 +827,7 @@ export type chaptersUpdateWithoutNotificationsInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersUncheckedUpdateWithoutNotificationsInput = {
@@ -740,6 +840,7 @@ export type chaptersUncheckedUpdateWithoutNotificationsInput = {
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersCreateManyStoriesInput = {
@@ -762,6 +863,7 @@ export type chaptersUpdateWithoutStoriesInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersUncheckedUpdateWithoutStoriesInput = {
@@ -774,6 +876,7 @@ export type chaptersUncheckedUpdateWithoutStoriesInput = {
   content?: Prisma.StringFieldUpdateOperationsInput | string
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
 }
 
 export type chaptersUncheckedUpdateManyWithoutStoriesInput = {
@@ -794,11 +897,13 @@ export type chaptersUncheckedUpdateManyWithoutStoriesInput = {
 export type ChaptersCountOutputType = {
   history_reading: number
   notifications: number
+  comments: number
 }
 
 export type ChaptersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   history_reading?: boolean | ChaptersCountOutputTypeCountHistory_readingArgs
   notifications?: boolean | ChaptersCountOutputTypeCountNotificationsArgs
+  comments?: boolean | ChaptersCountOutputTypeCountCommentsArgs
 }
 
 /**
@@ -825,6 +930,13 @@ export type ChaptersCountOutputTypeCountNotificationsArgs<ExtArgs extends runtim
   where?: Prisma.notificationsWhereInput
 }
 
+/**
+ * ChaptersCountOutputType without action
+ */
+export type ChaptersCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.commentsWhereInput
+}
+
 
 export type chaptersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -838,6 +950,7 @@ export type chaptersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   stories?: boolean | Prisma.storiesDefaultArgs<ExtArgs>
   history_reading?: boolean | Prisma.chapters$history_readingArgs<ExtArgs>
   notifications?: boolean | Prisma.chapters$notificationsArgs<ExtArgs>
+  comments?: boolean | Prisma.chapters$commentsArgs<ExtArgs>
   _count?: boolean | Prisma.ChaptersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["chapters"]>
 
@@ -859,6 +972,7 @@ export type chaptersInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   stories?: boolean | Prisma.storiesDefaultArgs<ExtArgs>
   history_reading?: boolean | Prisma.chapters$history_readingArgs<ExtArgs>
   notifications?: boolean | Prisma.chapters$notificationsArgs<ExtArgs>
+  comments?: boolean | Prisma.chapters$commentsArgs<ExtArgs>
   _count?: boolean | Prisma.ChaptersCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -868,6 +982,7 @@ export type $chaptersPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     stories: Prisma.$storiesPayload<ExtArgs>
     history_reading: Prisma.$history_readingPayload<ExtArgs>[]
     notifications: Prisma.$notificationsPayload<ExtArgs>[]
+    comments: Prisma.$commentsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1221,6 +1336,7 @@ export interface Prisma__chaptersClient<T, Null = never, ExtArgs extends runtime
   stories<T extends Prisma.storiesDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.storiesDefaultArgs<ExtArgs>>): Prisma.Prisma__storiesClient<runtime.Types.Result.GetResult<Prisma.$storiesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   history_reading<T extends Prisma.chapters$history_readingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.chapters$history_readingArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$history_readingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.chapters$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.chapters$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$notificationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  comments<T extends Prisma.chapters$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.chapters$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$commentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1651,6 +1767,30 @@ export type chapters$notificationsArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.NotificationsScalarFieldEnum | Prisma.NotificationsScalarFieldEnum[]
+}
+
+/**
+ * chapters.comments
+ */
+export type chapters$commentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the comments
+   */
+  select?: Prisma.commentsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the comments
+   */
+  omit?: Prisma.commentsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.commentsInclude<ExtArgs> | null
+  where?: Prisma.commentsWhereInput
+  orderBy?: Prisma.commentsOrderByWithRelationInput | Prisma.commentsOrderByWithRelationInput[]
+  cursor?: Prisma.commentsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CommentsScalarFieldEnum | Prisma.CommentsScalarFieldEnum[]
 }
 
 /**

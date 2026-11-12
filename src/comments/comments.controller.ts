@@ -14,9 +14,12 @@ import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { QueryCommentsDto } from './dto/query-comments.dto';
+import { PaginationDto } from '../common/types/pagination.dto';
 
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { Roles } from '../common/decorators/roles.decorator';
+import { RolesGuard } from '../common/guards/roles.guard';
 
 @Controller()
 export class CommentsController {
@@ -30,6 +33,24 @@ export class CommentsController {
     @Query() queryDto: QueryCommentsDto,
   ) {
     return this.commentsService.findAllByStory(storyId, queryDto);
+  }
+
+  // Bình luận của chính mình (dùng cho trang profile)
+  @Get('comments/me')
+  @UseGuards(JwtAuthGuard)
+  findMine(
+    @CurrentUser() user: { idUser: number },
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.commentsService.findAllByUser(user.idUser, paginationDto);
+  }
+
+  // Admin xem toàn bộ bình luận
+  @Get('comments')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  findAll(@Query() paginationDto: PaginationDto) {
+    return this.commentsService.findAllForAdmin(paginationDto);
   }
 
   // Đăng bình luận / trả lời (cần đăng nhập)

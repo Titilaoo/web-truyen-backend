@@ -16,6 +16,7 @@ import {
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/createUser.dto';
 import { UpdateUserDto } from './dto/updateUser.dto';
+import { ChangePasswordDto } from './dto/change-password.dto';
 import { PaginationDto } from '../common/types/pagination.dto';
 
 import { Roles } from '../common/decorators/roles.decorator';
@@ -36,6 +37,12 @@ export class UserController {
   @Roles('admin')
   getAllUser(@Query() paginationDto: PaginationDto) {
     return this.userService.findAll(paginationDto);
+  }
+
+  // Người dùng xem thông tin của chính mình
+  @Get('me')
+  getMyProfile(@CurrentUser() user: { idUser: number }) {
+    return this.userService.FindOne(user.idUser);
   }
 
   // Admin xem thông tin user theo ID
@@ -59,6 +66,15 @@ export class UserController {
     @Body() updateUserDto: UpdateUserDto,
   ) {
     return this.userService.update(user.idUser, updateUserDto);
+  }
+
+  // Người dùng đổi mật khẩu (cần mật khẩu hiện tại)
+  @Patch('me/password')
+  changeMyPassword(
+    @CurrentUser() user: { idUser: number },
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    return this.userService.changePassword(user.idUser, changePasswordDto);
   }
 
   // Admin cập nhật user theo ID

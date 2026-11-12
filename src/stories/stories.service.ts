@@ -40,6 +40,16 @@ const STORY_SELECT = {
   _count: { select: { ratings: true } },
 } as const;
 
+// Danh sách truyện kèm tối đa 2 chương mới nhất để hiển thị trên card
+const STORY_LIST_SELECT = {
+  ...STORY_SELECT,
+  chapters: {
+    select: { id: true, number: true, title: true, created_at: true },
+    orderBy: { number: 'desc' as const },
+    take: 2,
+  },
+} as const;
+
 const STORY_DETAIL_SELECT = {
   ...STORY_SELECT,
   chapters: {
@@ -49,9 +59,13 @@ const STORY_DETAIL_SELECT = {
 } as const;
 
 type StoryPayload = Prisma.storiesGetPayload<{ select: typeof STORY_SELECT }>;
+type StoryListPayload = Prisma.storiesGetPayload<{
+  select: typeof STORY_LIST_SELECT;
+}>;
 type StoryDetailPayload = Prisma.storiesGetPayload<{
   select: typeof STORY_DETAIL_SELECT;
 }>;
+type StoryChapterSummary = StoryListPayload['chapters'][number];
 
 @Injectable()
 export class StoriesService {
@@ -77,13 +91,15 @@ export class StoriesService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: this.buildOrderBy(query.sort),
-        select: STORY_SELECT,
+        select: STORY_LIST_SELECT,
       }),
       this.prisma.stories.count({ where }),
     ]);
 
     return {
-      items: stories.map((story) => this.toStoryResponse(story)),
+      items: stories.map((story) =>
+        this.toStoryResponse(story, story.chapters),
+      ),
       meta: {
         page,
         limit,
@@ -460,7 +476,10 @@ export class StoriesService {
     }
   }
 
-  private toStoryResponse(story: StoryPayload) {
+  private toStoryResponse(
+    story: StoryPayload,
+    latestChapters: StoryChapterSummary[] = [],
+  ) {
     return {
       id: story.id,
       slug: story.slug,
@@ -480,14 +499,24 @@ export class StoriesService {
       genres: story.story_genres
         .map((storyGenre) => storyGenre.genres)
         .sort((a, b) => a.name.localeCompare(b.name)),
+      latestChapters: latestChapters.map((chapter) => ({
+        id: chapter.id,
+        number: chapter.number,
+        title: chapter.title,
+        createdAt: chapter.created_at,
+      })),
       createdAt: story.created_at,
       lastUpdated: story.last_updated,
     };
   }
 
   private toStoryDetailResponse(story: StoryDetailPayload) {
+    const latestChapters = [...story.chapters]
+      .sort((a, b) => b.number - a.number)
+      .slice(0, 2);
+
     return {
-      ...this.toStoryResponse(story),
+      ...this.toStoryResponse(story, latestChapters),
       chapters: story.chapters.map((chapter) => ({
         id: chapter.id,
         number: chapter.number,

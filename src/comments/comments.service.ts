@@ -8,6 +8,8 @@ import { randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../generated/prisma/client';
+import { NotificationsService } from '../notifications/notifications.service';
+import { PaginationDto } from '../common/types/pagination.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { QueryCommentsDto } from './dto/query-comments.dto';
@@ -40,11 +42,26 @@ const COMMENT_SELECT = {
   },
 } as const;
 
+// Bình luận kèm truyện/chương để hiển thị ở profile và trang quản trị
+const COMMENT_WITH_CONTEXT_SELECT = {
+  ...COMMENT_REPLY_SELECT,
+  stories: {
+    select: { id: true, slug: true, title: true, cover: true },
+  },
+  chapters: {
+    select: { id: true, number: true, title: true },
+  },
+  _count: { select: { replies: true } },
+} as const;
+
 type CommentPayload = Prisma.commentsGetPayload<{
   select: typeof COMMENT_SELECT;
 }>;
 type CommentReplyPayload = Prisma.commentsGetPayload<{
   select: typeof COMMENT_REPLY_SELECT;
+}>;
+type CommentWithContextPayload = Prisma.commentsGetPayload<{
+  select: typeof COMMENT_WITH_CONTEXT_SELECT;
 }>;
 
 type CurrentUserPayload = {
@@ -54,7 +71,10 @@ type CurrentUserPayload = {
 
 @Injectable()
 export class CommentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   // Bình luận gốc (kèm câu trả lời), mới nhất trước.
   // ?chapterId=... → bình luận của chương, bỏ trống → bình luận chung của truyện
@@ -103,6 +123,64 @@ export class CommentsService {
     };
   }
 
+  // Admin xem toàn bộ bình luận trong hệ thống
+  async findAllForAdmin(paginationDto: PaginationDto) {
+    const page = paginationDto.page ?? 1;
+    const limit = paginationDto.limit ?? 10;
+
+    const [comments, total] = await Promise.all([
+      this.prisma.comments.findMany({
+        orderBy: { created_at: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: COMMENT_WITH_CONTEXT_SELECT,
+      }),
+      this.prisma.comments.count(),
+    ]);
+
+    return {
+      items: comments.map((comment) =>
+        this.toCommentWithContextResponse(comment),
+      ),
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  // Người dùng xem lại bình luận của chính mình
+  async findAllByUser(userId: number, paginationDto: PaginationDto) {
+    const page = paginationDto.page ?? 1;
+    const limit = paginationDto.limit ?? 10;
+    const where: Prisma.commentsWhereInput = { user_id: userId };
+
+    const [comments, total] = await Promise.all([
+      this.prisma.comments.findMany({
+        where,
+        orderBy: { created_at: 'desc' },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: COMMENT_WITH_CONTEXT_SELECT,
+      }),
+      this.prisma.comments.count({ where }),
+    ]);
+
+    return {
+      items: comments.map((comment) =>
+        this.toCommentWithContextResponse(comment),
+      ),
+      meta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
   // Đăng bình luận hoặc trả lời (cần đăng nhập)
   async create(
     user: CurrentUserPayload,
@@ -117,6 +195,7 @@ export class CommentsService {
     }
 
     let chapterId = createCommentDto.chapterId ?? null;
+    let notifyUserId: number | null = null;
 
     if (chapterId) {
       chapterId = (await this.resolveChapter(chapterId, story.id)).id;
@@ -127,6 +206,7 @@ export class CommentsService {
         where: { id: createCommentDto.parentId },
         select: {
           id: true,
+          user_id: true,
           story_id: true,
           chapter_id: true,
           parent_id: true,
@@ -155,6 +235,7 @@ export class CommentsService {
       }
 
       chapterId = parent.chapter_id;
+      notifyUserId = parent.user_id;
     }
 
     const created = await this.prisma.comments.create({
@@ -168,6 +249,26 @@ export class CommentsService {
       },
       select: COMMENT_SELECT,
     });
+
+    // Báo cho người đã viết bình luận gốc khi có người trả lời
+    if (notifyUserId !== null && notifyUserId !== user.idUser) {
+      const actor = await this.prisma.users.findUnique({
+        where: { idUser: user.idUser },
+        select: { userName: true },
+      });
+
+      await this.notifications.createForUsers({
+        userIds: [notifyUserId],
+        type: 'comment_reply',
+        title: `${actor?.userName ?? 'Ai đó'} đã trả lời bình luận của bạn`,
+        message: created.content.slice(0, 160),
+        sourceUserId: user.idUser,
+        relatedId: created.id,
+        storyId: story.id,
+        chapterId: created.chapter_id ?? undefined,
+        commentId: created.id,
+      });
+    }
 
     return {
       ...this.toCommentResponse(created),
@@ -233,7 +334,7 @@ export class CommentsService {
   private async resolveStory(storyIdOrSlug: string) {
     const story = await this.prisma.stories.findFirst({
       where: { OR: [{ id: storyIdOrSlug }, { slug: storyIdOrSlug }] },
-      select: { id: true },
+      select: { id: true, title: true },
     });
 
     if (!story) {
@@ -292,6 +393,15 @@ export class CommentsService {
       chapterId: reply.chapter_id,
       createdAt: reply.created_at,
       user: this.toUserResponse(reply.users),
+    };
+  }
+
+  private toCommentWithContextResponse(comment: CommentWithContextPayload) {
+    return {
+      ...this.toReplyResponse(comment),
+      story: comment.stories,
+      chapter: comment.chapters,
+      replyCount: comment._count.replies,
     };
   }
 

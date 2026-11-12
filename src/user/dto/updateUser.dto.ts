@@ -24,4 +24,9 @@ export class UpdateUserDto {
   @MinLength(8)
   @MaxLength(72)
   password?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  avatar?: string;
 }

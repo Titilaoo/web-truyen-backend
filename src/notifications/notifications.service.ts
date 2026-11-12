@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
 import { Prisma } from '../generated/prisma/client';
@@ -30,9 +31,72 @@ type NotificationPayload = Prisma.notificationsGetPayload<{
   select: typeof NOTIFICATION_SELECT;
 }>;
 
+type NotificationType = 'new_chapter' | 'comment_reply' | 'system';
+
+interface CreateNotificationsInput {
+  userIds: number[];
+  type: NotificationType;
+  title: string;
+  message: string;
+  sourceUserId?: number;
+  relatedId?: string;
+  storyId?: string;
+  chapterId?: string;
+  commentId?: string;
+}
+
 @Injectable()
 export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
+
+  // Tạo thông báo cho nhiều người dùng (dùng cho chương mới, trả lời bình luận...)
+  async createForUsers(input: CreateNotificationsInput) {
+    const userIds = [...new Set(input.userIds)];
+
+    if (userIds.length === 0) {
+      return { created: 0 };
+    }
+
+    const { count } = await this.prisma.notifications.createMany({
+      data: userIds.map((userId) => ({
+        id: randomUUID(),
+        user_id: userId,
+        type: input.type,
+        title: input.title,
+        message: input.message,
+        ...(input.sourceUserId !== undefined
+          ? { source_user_id: input.sourceUserId }
+          : {}),
+        ...(input.relatedId !== undefined
+          ? { related_id: input.relatedId }
+          : {}),
+        ...(input.storyId !== undefined ? { story_id: input.storyId } : {}),
+        ...(input.chapterId !== undefined
+          ? { chapter_id: input.chapterId }
+          : {}),
+        ...(input.commentId !== undefined
+          ? { comment_id: input.commentId }
+          : {}),
+      })),
+    });
+
+    return { created: count };
+  }
+
+  // Admin gửi thông báo hệ thống tới toàn bộ tài khoản đang hoạt động
+  async broadcast(title: string, message: string) {
+    const users = await this.prisma.users.findMany({
+      where: { statuses: { name: 'active' } },
+      select: { idUser: true },
+    });
+
+    return this.createForUsers({
+      userIds: users.map((user) => user.idUser),
+      type: 'system',
+      title: title.trim(),
+      message: message.trim(),
+    });
+  }
 
   // Thông báo của chính mình, mới nhất trước
   async findAll(userId: number, queryDto: QueryNotificationsDto) {

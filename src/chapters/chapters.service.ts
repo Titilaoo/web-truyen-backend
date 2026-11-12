@@ -7,6 +7,7 @@ import {
 import { randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { StoriesService } from '../stories/stories.service';
 import { Prisma } from '../generated/prisma/client';
 import { CreateChapterDto } from './dto/create-chapter.dto';
@@ -50,6 +51,7 @@ export class ChaptersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly storiesService: StoriesService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   // Danh sách chương của một truyện (công khai, có phân trang)
@@ -104,7 +106,7 @@ export class ChaptersService {
   async create(storyId: string, createChapterDto: CreateChapterDto) {
     const story = await this.prisma.stories.findUnique({
       where: { id: storyId },
-      select: { id: true, story_type: true },
+      select: { id: true, title: true, story_type: true },
     });
 
     if (!story) {
@@ -148,6 +150,24 @@ export class ChaptersService {
       await this.syncStoryStats(tx, storyId);
 
       return created;
+    });
+
+    // Thông báo cho những người đã lưu truyện
+    const bookmarks = await this.prisma.bookmarks.findMany({
+      where: { story_id: storyId },
+      select: { user_id: true },
+    });
+
+    await this.notifications.createForUsers({
+      userIds: bookmarks.map((bookmark) => bookmark.user_id),
+      type: 'new_chapter',
+      title: `${story.title} có chương mới`,
+      message: `Chương ${chapter.number}${
+        chapter.title ? `: ${chapter.title}` : ''
+      } đã được đăng`,
+      relatedId: chapter.id,
+      storyId,
+      chapterId: chapter.id,
     });
 
     return this.toChapterDetailResponse(chapter);

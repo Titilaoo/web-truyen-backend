@@ -1,63 +1,173 @@
-# Cấu trúc & luồng hoạt động API — web-truyen-backend
+# Cấu trúc & luồng hoạt động — Web truyện
 
-Tài liệu mô tả hệ thống API hiện có (NestJS + Prisma + MySQL), kèm sơ đồ Mermaid cho từng nhóm chức năng.
+Tài liệu mô tả dự án full-stack gồm **Next.js frontend** và **NestJS + Prisma + MySQL backend**, kèm sơ đồ Mermaid cho các luồng chính và các API hiện có.
 
-- Global prefix: `/api`
-- Port: `4000`
-- Mọi response được bọc bởi `ResponseInterceptor`: `{ success, message, data }`
-- Lỗi được chuẩn hoá bởi `PrismaExceptionFilter` + `HttpException` của Nest
+- Frontend: `web-truyen` — Next.js 16, React 19, Tailwind CSS 4, Redux Toolkit, TanStack Query
+- Backend: `web-truyen-backend` — NestJS, Prisma, MySQL/MariaDB
+- API prefix: `/api`, backend port `4000`
+- Frontend dev: `http://localhost:3000`
+
+> Cập nhật gần đây: bổ sung nhóm **Reports**, thông báo chương mới cho người lưu truyện, panel thông báo nổi dưới nút chuông, và quy tắc xoá chương không làm đổi `last_updated` của truyện.
 
 ---
 
-## 1. Kiến trúc tổng thể
+## 0. Cấu trúc tổng thể dự án
+
+```mermaid
+flowchart TB
+  ROOT["Web-comic"]
+
+  subgraph FE["web-truyen — Next.js"]
+    direction TB
+    APPDIR["src/app<br/>App Router / pages"]
+    COMP["src/components<br/>layout, story, auth"]
+    FEAT["src/features<br/>logic theo domain"]
+    LIBCLIENT["src/lib/api<br/>axios client + API modules"]
+    STATE["src/redux<br/>auth state"]
+    QUERY["src/providers<br/>React Query"]
+    TYPES["src/types"]
+  end
+
+  subgraph BE["web-truyen-backend — NestJS"]
+    direction TB
+    MAIN["src/main.ts<br/>prefix /api, CORS, pipes"]
+    MODULES["Feature modules<br/>auth, users, stories, chapters,<br/>comments, ratings, bookmarks,<br/>history, notifications, genres, reports"]
+    COMMON["src/common<br/>guards, filters, interceptors, DTO"]
+    PRISMA["src/prisma<br/>PrismaService"]
+    SCHEMA["prisma/schema.prisma"]
+  end
+
+  DB[("MySQL / MariaDB<br/>webcomic")]
+
+  ROOT --> FE
+  ROOT --> BE
+  APPDIR --> COMP
+  APPDIR --> FEAT
+  COMP --> LIBCLIENT
+  APPDIR --> STATE
+  COMP --> QUERY
+  LIBCLIENT -->|"HTTP /api"| MAIN
+  MAIN --> MODULES
+  MODULES --> COMMON
+  MODULES --> PRISMA
+  PRISMA --> DB
+  SCHEMA -.->|"prisma generate"| PRISMA
+  LIBCLIENT -.->|"shared response types"| TYPES
+```
+
+### Cấu trúc thư mục backend
+
+```text
+web-truyen-backend/
+├─ prisma/
+│  └─ schema.prisma
+├─ src/
+│  ├─ main.ts
+│  ├─ app.module.ts
+│  ├─ auth/           đăng ký, đăng nhập, refresh, logout, JWT
+│  ├─ user/           quản lý người dùng, hồ sơ, mật khẩu
+│  ├─ stories/        truyện, lọc, thể loại, lượt xem
+│  ├─ chapters/       chương, đọc chương, thông báo chương mới
+│  ├─ comments/       bình luận, trả lời, kiểm duyệt
+│  ├─ ratings/        đánh giá 1–5
+│  ├─ bookmarks/      lưu truyện / theo dõi
+│  ├─ history/        lịch sử đọc
+│  ├─ notifications/  thông báo, chưa đọc, broadcast
+│  ├─ genres/         thể loại
+│  ├─ reports/        báo cáo chương / bình luận
+│  ├─ common/         guard, filter, interceptor, DTO dùng chung
+│  ├─ prisma/         kết nối DB
+│  └─ generated/      Prisma client được sinh tự động
+└─ struct.md
+```
+
+### Cấu trúc thư mục frontend
+
+```text
+web-truyen/
+├─ src/
+│  ├─ app/
+│  │  ├─ page.tsx                     trang chủ
+│  │  ├─ browse/                      duyệt / tìm truyện
+│  │  ├─ novels/                      truyện chữ
+│  │  ├─ story/[slug]/                chi tiết truyện
+│  │  ├─ chapter/[id]/                trang đọc
+│  │  ├─ profile/                     hồ sơ, tủ sách, lịch sử
+│  │  ├─ notifications/               danh sách thông báo đầy đủ
+│  │  ├─ login/ register/ about/
+│  │  └─ admin/
+│  │     ├─ login/
+│  │     ├─ dashboard/                quản trị tổng hợp
+│  │     └─ stories/                  danh sách, tạo, sửa truyện
+│  ├─ components/
+│  │  ├─ layout/
+│  │  │  ├─ Header.tsx                header + nút chuông
+│  │  │  ├─ NotificationBell.tsx      panel thông báo nổi
+│  │  │  ├─ MainLayout.tsx
+│  │  │  └─ Footer.tsx
+│  │  ├─ auth/
+│  │  └─ story/
+│  ├─ features/                       tìm kiếm, lọc, đọc comic
+│  ├─ lib/api/
+│  │  ├─ client.ts                    axios + refresh token
+│  │  ├─ index.ts                     module API theo domain
+│  │  ├─ types.ts                     kiểu response backend
+│  │  ├─ mappers.ts
+│  │  └─ server.ts                    fetch phía server component
+│  ├─ providers/                      Redux Provider, React Query Provider
+│  ├─ redux/                          auth slice + store
+│  ├─ hooks/                          typed Redux hooks
+│  └─ types/                          kiểu dữ liệu UI
+└─ package.json
+```
+
+---
+
+## 1. Kiến trúc xử lý request
 
 ```mermaid
 flowchart LR
-  Client["Next.js frontend<br/>web-truyen"]
+  Client["Next.js frontend"]
 
-  subgraph Nest["NestJS server (port 4000, prefix /api)"]
-    direction TB
+  subgraph Nest["NestJS server — /api, port 4000"]
     VP["ValidationPipe<br/>whitelist + transform"]
-    subgraph Guards["Bảo vệ request"]
-      JG["JwtAuthGuard<br/>kiểm tra Bearer token"]
-      RG["RolesGuard<br/>@Roles admin"]
-    end
+    JG["JwtAuthGuard"]
+    RG["RolesGuard<br/>@Roles('admin')"]
     CTRL["Controllers"]
     SVC["Services<br/>nghiệp vụ + transaction"]
-    PRISMA["PrismaService<br/>adapter mariadb"]
+    PRISMA["PrismaService"]
   end
 
-  DB[("MySQL<br/>webcomic")]
+  DB[("MySQL")]
 
   Client -->|"HTTP/JSON"| VP
-  VP --> Guards
+  VP --> JG
   JG --> RG
   RG --> CTRL
   CTRL --> SVC
   SVC --> PRISMA
   PRISMA --> DB
-  SVC -.->|"BigInt/Decimal → Number"| CTRL
+  SVC -.->|"BigInt / Decimal → Number"| CTRL
   CTRL -.->|"ResponseInterceptor"| Client
 ```
-
-**Thứ tự xử lý một request**
 
 ```mermaid
 flowchart TD
   A["Request /api/..."] --> B{"Route tồn tại?"}
   B -- không --> E404["404 Not Found"]
-  B -- có --> C["ValidationPipe<br/>DTO + whitelist"]
-  C -- sai dữ liệu --> E400["400 Bad Request"]
-  C -- hợp lệ --> D{"Có gắn guard?"}
-  D -- JwtAuthGuard --> F{"Token hợp lệ?"}
+  B -- có --> C["ValidationPipe + DTO"]
+  C -- sai --> E400["400 Bad Request"]
+  C -- hợp lệ --> D{"Route có guard?"}
+  D -- không --> H["Controller → Service"]
+  D -- JwtAuthGuard --> F{"Access token hợp lệ?<br/>tài khoản active?"}
   F -- không --> E401["401 Unauthorized"]
-  F -- có --> G{"RolesGuard cần role?"}
-  D -- không --> H
-  G -- sai role --> E403["403 Forbidden"]
-  G -- đúng hoặc không yêu cầu --> H["Controller → Service"]
+  F -- có --> G{"RolesGuard cần admin?"}
+  G -- không đủ quyền --> E403["403 Forbidden"]
+  G -- hợp lệ --> H
   H --> I["Prisma → MySQL"]
-  I --> J["Map DB snake_case → camelCase<br/>BigInt/Decimal → Number"]
-  J --> K["ResponseInterceptor<br/>200/201 { success, message, data }"]
+  I --> J["Map snake_case → camelCase"]
+  J --> K["ResponseInterceptor<br/>{ success, message, data }"]
+  K --> L["Frontend"]
 ```
 
 ---
@@ -66,100 +176,79 @@ flowchart TD
 
 ```mermaid
 flowchart LR
-  Guest(["👤 Khách<br/>chưa đăng nhập"])
-  Reader(["👤 Độc giả<br/>đã đăng nhập"])
+  Guest(["👤 Khách"])
+  Reader(["👤 Độc giả"])
   Admin(["🛠️ Admin"])
 
   subgraph AUTH["Xác thực"]
-    U1([Đăng ký tài khoản])
-    U2([Đăng nhập / làm mới token])
+    U1([Đăng ký])
+    U2([Đăng nhập / refresh])
     U3([Đăng xuất])
-    U4([Xem hồ sơ của tôi])
-    U5([Cập nhật hồ sơ của tôi])
+    U4([Xem / sửa hồ sơ])
+    U5([Đổi mật khẩu])
   end
 
-  subgraph GEN["Thể loại"]
-    U6([Xem danh sách thể loại])
-    U7([Thêm - sửa - xoá thể loại])
-  end
-
-  subgraph STO["Truyện"]
-    U8([Xem danh sách truyện<br/>lọc - tìm - sắp xếp])
-    U9([Xem chi tiết truyện])
-    U10([Tạo - sửa - xoá truyện])
-    U11([Tăng lượt xem truyện])
-  end
-
-  subgraph CHA["Chương"]
-    U12([Xem danh sách chương])
-    U13([Đọc chương<br/>tự tăng lượt xem])
-    U14([Thêm - sửa - xoá chương])
-  end
-
-  subgraph CMT["Bình luận"]
-    U15([Xem bình luận theo truyện hoặc chương])
-    U16([Đăng bình luận / trả lời])
-    U17([Sửa bình luận của mình])
-    U18([Xoá bình luận của mình])
-    U19([Xoá bình luận vi phạm])
-  end
-
-  subgraph RATE["Đánh giá"]
-    U20([Chấm điểm truyện 1-5])
-    U21([Xem điểm trung bình và danh sách đánh giá])
-    U22([Bỏ đánh giá của mình])
-  end
-
-  subgraph BOOK["Đánh dấu"]
-    U23([Thêm / bỏ đánh dấu truyện])
-    U24([Kiểm tra và xem danh sách đã đánh dấu])
-  end
-
-  subgraph HIST["Lịch sử đọc"]
-    U25([Lưu chương đang đọc])
-    U26([Xem danh sách truyện đã đọc])
-    U27([Đọc tiếp chương đang dở])
+  subgraph CONTENT["Nội dung"]
+    U6([Xem thể loại])
+    U7([Xem / lọc truyện])
+    U8([Xem chi tiết truyện])
+    U9([Đọc chương])
+    U10([Bình luận / trả lời])
+    U11([Đánh giá truyện])
+    U12([Lưu truyện])
+    U13([Lịch sử đọc])
   end
 
   subgraph NOTI["Thông báo"]
-    U28([Xem thông báo và số chưa đọc])
-    U29([Đánh dấu đã đọc])
+    U14([Xem thông báo trên panel chuông])
+    U15([Xem trang thông báo])
+    U16([Đánh dấu đã đọc])
+  end
+
+  subgraph REPORT["Báo cáo"]
+    U17([Báo cáo chương])
+    U18([Báo cáo bình luận])
+  end
+
+  subgraph ADMIN["Quản trị"]
+    U19([Quản lý người dùng])
+    U20([Quản lý truyện / chương])
+    U21([Quản lý thể loại])
+    U22([Kiểm duyệt bình luận])
+    U23([Xử lý báo cáo])
+    U24([Gửi thông báo hệ thống])
   end
 
   Guest --> U1
   Guest --> U2
   Guest --> U6
+  Guest --> U7
   Guest --> U8
   Guest --> U9
   Guest --> U11
-  Guest --> U12
-  Guest --> U13
-  Guest --> U15
-  Guest --> U21
+  Guest --> U18
 
   Reader --> U3
   Reader --> U4
   Reader --> U5
+  Reader --> U10
+  Reader --> U12
+  Reader --> U13
+  Reader --> U14
+  Reader --> U15
   Reader --> U16
   Reader --> U17
   Reader --> U18
-  Reader --> U20
-  Reader --> U22
-  Reader --> U23
-  Reader --> U24
-  Reader --> U25
-  Reader --> U26
-  Reader --> U27
-  Reader --> U28
-  Reader --> U29
 
-  Admin --> U7
-  Admin --> U10
-  Admin --> U14
   Admin --> U19
+  Admin --> U20
+  Admin --> U21
+  Admin --> U22
+  Admin --> U23
+  Admin --> U24
 ```
 
-Quan hệ phân cấp: **Admin** kế thừa toàn bộ quyền của **Độc giả**, **Độc giả** kế thừa toàn bộ quyền của **Khách**. Các use case ở trên chỉ vẽ quyền riêng của từng vai trò để sơ đồ gọn.
+Admin kế thừa quyền của Độc giả; Độc giả kế thừa quyền của Khách.
 
 ---
 
@@ -167,29 +256,48 @@ Quan hệ phân cấp: **Admin** kế thừa toàn bộ quyền của **Độc g
 
 | Nhóm | Method & route | Quyền |
 |---|---|---|
-| Auth | `POST /api/auth/register` | public |
-| Auth | `POST /api/auth/login`, `/refresh`, `/logout` | public |
+| App | `GET /api` | public |
+| Auth | `POST /api/auth/register`, `/login`, `/refresh`, `/logout` | public |
 | Auth | `GET /api/auth/me` | đăng nhập |
-| Users | `GET /api/users?page&limit&search`, `GET /api/users/:id` | admin |
+| Users | `GET /api/users?page&limit`, `GET /api/users/:id` | admin |
+| Users | `GET /api/users/roles`, `GET /api/users/statuses` | admin |
 | Users | `POST /api/users`, `PATCH /api/users/:id`, `DELETE /api/users/:id` | admin |
-| Users | `PATCH /api/users/me` | đăng nhập |
-| Genres | `GET /api/genres`, `GET /api/genres/:id` | public |
-| Genres | `POST/PATCH/DELETE /api/genres` | admin |
+| Users | `GET /api/users/me`, `PATCH /api/users/me` | đăng nhập |
+| Users | `PATCH /api/users/me/password` | đăng nhập |
+| Genres | `GET /api/genres?q`, `GET /api/genres/:id` | public |
+| Genres | `POST /api/genres`, `PATCH /api/genres/:id`, `DELETE /api/genres/:id` | admin |
 | Stories | `GET /api/stories`, `GET /api/stories/:slug` | public |
 | Stories | `POST /api/stories/:slug/view` | public |
-| Stories | `POST/PATCH/DELETE /api/stories` | admin |
+| Stories | `POST /api/stories`, `PATCH /api/stories/:id`, `DELETE /api/stories/:id` | admin |
 | Chapters | `GET /api/stories/:storyId/chapters`, `GET /api/chapters/:id` | public |
-| Chapters | `POST/PATCH/DELETE /api/chapters` | admin |
+| Chapters | `GET /api/chapters/recent?limit` | admin |
+| Chapters | `POST /api/stories/:storyId/chapters`, `PATCH /api/chapters/:id`, `DELETE /api/chapters/:id` | admin |
 | Comments | `GET /api/stories/:storyId/comments` | public |
-| Comments | `POST /api/stories/:storyId/comments`, `PATCH/DELETE /api/comments/:id` | đăng nhập |
+| Comments | `GET /api/comments/me` | đăng nhập |
+| Comments | `GET /api/comments?search&storyId&scope` | admin |
+| Comments | `POST /api/stories/:storyId/comments`, `PATCH /api/comments/:id` | đăng nhập |
+| Comments | `DELETE /api/comments/:id` | chủ sở hữu hoặc admin |
 | Ratings | `GET /api/stories/:storyId/ratings` | public |
-| Ratings | `GET .../ratings/me`, `POST`, `DELETE` | đăng nhập |
-| Bookmarks | `GET/POST /api/bookmarks`, `GET/DELETE /api/bookmarks/:storyId` | đăng nhập |
-| History | `GET/POST /api/history`, `GET /api/history/:storyId` | đăng nhập |
+| Ratings | `GET /api/stories/:storyId/ratings/me` | đăng nhập |
+| Ratings | `POST /api/stories/:storyId/ratings`, `DELETE /api/stories/:storyId/ratings` | đăng nhập |
+| Bookmarks | `GET /api/bookmarks`, `GET /api/bookmarks/:storyId` | đăng nhập |
+| Bookmarks | `POST /api/bookmarks`, `DELETE /api/bookmarks/:storyId` | đăng nhập |
+| History | `GET /api/history`, `GET /api/history/:storyId` | đăng nhập |
+| History | `POST /api/history` | đăng nhập |
 | Notifications | `GET /api/notifications`, `GET /api/notifications/unread-count` | đăng nhập |
 | Notifications | `PATCH /api/notifications/:id/read`, `PATCH /api/notifications/read-all` | đăng nhập |
+| Notifications | `POST /api/notifications/broadcast` | admin |
+| Reports | `POST /api/reports` | đăng nhập |
+| Reports | `GET /api/reports?status&targetType&search` | admin |
+| Reports | `PATCH /api/reports/:id` | admin |
 
-> `:storyId` ở comments / ratings / bookmarks / history đều nhận **id hoặc slug** của truyện.
+Ghi chú:
+
+- `:storyId` ở comments / ratings / bookmarks / history nhận **id hoặc slug** của truyện.
+- `GET /api/chapters/:id` làm tăng `stories.total_views`.
+- `POST /api/stories/:slug/view` cũng làm tăng lượt xem nhưng không cần nội dung chương.
+- `PATCH /api/users/me` chỉ nhận `userName`, `email`, `avatar`; không cho đổi mật khẩu. Đổi mật khẩu phải dùng `PATCH /api/users/me/password` để xác thực mật khẩu hiện tại.
+- Các route notifications luôn chỉ thao tác trên dữ liệu của chính user đang đăng nhập.
 
 ---
 
@@ -198,18 +306,22 @@ Quan hệ phân cấp: **Admin** kế thừa toàn bộ quyền của **Độc g
 ```mermaid
 erDiagram
   user_roles ||--o{ users : "phân quyền"
-  users ||--o{ bookmarks : "đánh dấu"
-  users ||--o{ ratings : "chấm điểm"
+  user_status ||--o{ users : "trạng thái"
+  users ||--o{ refresh_tokens : "phiên đăng nhập"
+  users ||--o{ bookmarks : "lưu truyện"
+  users ||--o{ ratings : "đánh giá"
   users ||--o{ history_reading : "lịch sử"
   users ||--o{ comments : "viết"
   users ||--o{ notifications : "nhận"
+  users ||--o{ reports : "gửi báo cáo"
+  users ||--o{ reports : "xử lý báo cáo"
 
   stories ||--o{ chapters : "có"
   stories ||--o{ story_genres : "gắn"
   genres ||--o{ story_genres : "thuộc"
   stories ||--o{ comments : "được bình luận"
-  stories ||--o{ ratings : "được chấm"
-  stories ||--o{ bookmarks : "được đánh dấu"
+  stories ||--o{ ratings : "được đánh giá"
+  stories ||--o{ bookmarks : "được lưu"
   stories ||--o{ history_reading : "được đọc"
   stories ||--o{ notifications : "liên quan"
 
@@ -221,10 +333,11 @@ erDiagram
 
   users {
     int idUser PK
-    string userName
-    string email
-    int role_id FK
-    int status_id FK
+    string userName UK
+    string email UK
+    string password
+    string role_id FK
+    string status_id FK
   }
   stories {
     string id PK
@@ -237,6 +350,7 @@ erDiagram
     bigint total_views
     int bookmark_count
     int total_chapters
+    datetime last_updated
   }
   chapters {
     string id PK
@@ -244,6 +358,7 @@ erDiagram
     int number
     json pages
     longtext content
+    datetime last_updated
   }
   comments {
     string id PK
@@ -263,6 +378,7 @@ erDiagram
     string id PK
     int user_id FK
     string story_id FK
+    datetime created_at
   }
   history_reading {
     string id PK
@@ -283,9 +399,21 @@ erDiagram
     string chapter_id FK
     string comment_id FK
   }
+  reports {
+    string id PK
+    int reporter_id FK
+    string target_type
+    string target_id
+    string target_label
+    string reason
+    text details
+    string status
+    int reviewed_by_id FK
+    datetime reviewed_at
+  }
 ```
 
-**Ghi chú ràng buộc nghiệp vụ**
+### Ràng buộc nghiệp vụ chính
 
 | Bảng | Ràng buộc | Ý nghĩa |
 |---|---|---|
@@ -293,8 +421,9 @@ erDiagram
 | `chapters` | UNIQUE `story_id + number` | không trùng số chương trong một truyện |
 | `story_genres` | UNIQUE `story_id + genre_id` | một thể loại chỉ gắn một lần |
 | `ratings` | UNIQUE `user_id + story_id` | mỗi user một điểm / truyện |
-| `bookmarks` | UNIQUE `user_id + story_id` | mỗi user đánh dấu một lần |
+| `bookmarks` | UNIQUE `user_id + story_id` | mỗi user lưu truyện một lần |
 | `history_reading` | UNIQUE `user_id + story_id` | mỗi user một dòng lịch sử / truyện |
+| `reports` | kiểm tra ở service theo `reporter + target + status=pending` | chặn gửi trùng báo cáo đang chờ xử lý |
 
 ---
 
@@ -310,30 +439,32 @@ sequenceDiagram
 
   U->>AC: POST /api/auth/register
   AC->>AS: register(dto)
-  AS->>DB: kiểm tra email / userName tồn tại
-  AS->>DB: tạo users + user_roles user + user_status active
+  AS->>DB: kiểm tra email / userName
+  AS->>DB: tạo users + role user + status active
   AS-->>U: 201 thông tin tài khoản
 
   U->>AC: POST /api/auth/login
   AC->>AS: login(email, password)
   AS->>DB: lấy user + role + status
   AS->>AS: so khớp bcrypt
-  AS->>DB: lưu refresh token
+  AS->>DB: lưu refresh token đã hash
   AS-->>U: 200 accessToken + refreshToken
 
-  U->>AC: GET /api/auth/me (Bearer accessToken)
-  AC->>AS: lấy user từ token
-  AS->>DB: SELECT user + roles + statuses
-  AS-->>U: 200 hồ sơ hiện tại
+  U->>AC: GET /api/auth/me
+  AC->>AC: JwtAuthGuard
+  AC->>DB: JwtStrategy đọc user + role + status
+  AC-->>U: 200 hồ sơ hiện tại
 ```
 
-`JwtStrategy.validate` trả `{ idUser, userName, email, role }`. Token của tài khoản bị khoá (`status != active`) bị từ chối `401`.
+- `JwtStrategy.validate` kiểm tra user tồn tại và `status == active`; tài khoản bị khoá nhận `401`.
+- Frontend lưu token trong `src/lib/session.ts`; axios tự gắn `Authorization: Bearer ...`.
+- Khi gặp `401`, axios dùng refresh token một lần, lưu token mới rồi retry request. Refresh thất bại sẽ xoá phiên và phát sự kiện logout.
 
 ---
 
 ## 6. Luồng truyện (Stories)
 
-### 6.1 Xem danh sách + lọc + phân trang
+### 6.1 Danh sách, lọc, phân trang
 
 ```mermaid
 sequenceDiagram
@@ -344,17 +475,21 @@ sequenceDiagram
   participant DB as MySQL
 
   C->>SC: GET /api/stories?page&limit&search&genre&type&status&sort
-  SC->>SC: ValidationPipe kiểm tra QueryStoriesDto
+  SC->>SC: ValidationPipe QueryStoriesDto
   SC->>SS: findAll(query)
-  SS->>DB: đếm tổng bản ghi theo where
-  SS->>DB: findMany where + orderBy + skip/take<br/>kèm _count.ratings
-  DB-->>SS: danh sách truyện
-  SS->>SS: map snake_case → camelCase<br/>BigInt/Decimal → Number
-  SS-->>SC: { items, meta: page, limit, total, totalPages }
-  SC-->>C: 200 { success, message, data }
+  SS->>DB: count + findMany theo where / orderBy
+  DB-->>SS: danh sách truyện + _count.ratings
+  SS->>SS: map camelCase + convert BigInt/Decimal
+  SS-->>C: 200 { items, meta }
 ```
 
-Bộ lọc: `search`/`q` (title, alternative_title, author, slug), `genre` (id/slug/tên, hỗ trợ nhiều giá trị), `type` (`Comic`/`Novel`), `status` (`Ongoing`/`Completed`/`Hiatus`), `sort` (`newest|updated|popular|rating|title|views|az`).
+Bộ lọc:
+
+- `search` / `q`: title, alternative_title, author, slug
+- `genre`: id / slug / tên, hỗ trợ nhiều giá trị
+- `type`: `Comic` | `Novel`
+- `status`: `Ongoing` | `Completed` | `Hiatus`
+- `sort`: `newest` | `updated` | `popular` | `rating` | `title` | `views` | `az`
 
 ### 6.2 Tạo truyện kèm thể loại
 
@@ -367,50 +502,48 @@ sequenceDiagram
   participant SS as StoriesService
   participant DB as MySQL
 
-  A->>G: POST /api/stories + Bearer token
-  G->>G: kiểm tra token và role admin
-  G-->>A: 401/403 nếu không hợp lệ
-  G->>SC: request
-  SC->>SC: ValidationPipe CreateStoryDto<br/>title bắt buộc, type mặc định Comic
+  A->>G: POST /api/stories
+  G->>G: kiểm tra token + role admin
+  G->>SC: request hợp lệ
+  SC->>SC: ValidationPipe CreateStoryDto
   SC->>SS: create(dto)
-  SS->>SS: toSlug(title) + tránh trùng slug
-  SS->>DB: kiểm tra trùng title / slug
-  SS->>DB: $transaction<br/>1. tạo stories<br/>2. xoá + tạo lại story_genres từ genreIds
+  SS->>SS: toSlug(title) + kiểm tra trùng
+  SS->>DB: tạo stories + story_genres trong một lần ghi
   DB-->>SS: bản ghi mới
-  SS-->>A: 201 story JSON camelCase
+  SS-->>A: 201 story camelCase
 ```
 
-Quy ước: client gửi `genreIds` (không cần CRUD riêng cho `story_genres`), service nhận id **hoặc** slug **hoặc** tên thể loại, chuẩn hoá về id, khử trùng lặp.
+Client gửi `genreIds`; service nhận id, slug hoặc tên thể loại, chuẩn hoá về id và loại trùng.
 
-### 6.3 Xem chi tiết, cập nhật, xoá
+### 6.3 Chi tiết, cập nhật, xoá
 
 ```mermaid
 flowchart TD
-  A["GET /stories/:slug"] --> B["findFirst theo slug"]
+  A["GET /stories/:slug"] --> B["findUnique theo slug"]
   B -- không có --> C["404 Không tìm thấy truyện"]
-  B -- có --> D["map -> StoryResponse<br/>genres, rating, ratingAverage,<br/>ratingCount, totalViews, bookmarkCount"]
+  B -- có --> D["map story + genres + chapters"]
 
   E["PATCH /stories/:id (admin)"] --> F{"truyện tồn tại?"}
   F -- không --> C
   F -- có --> G["áp dụng field gửi lên"]
   G --> H{"có genreIds?"}
-  H -- có --> I["transaction thay thế toàn bộ story_genres"]
+  H -- có --> I["transaction thay thế story_genres"]
   H -- không --> J["giữ nguyên thể loại"]
   I --> K["200 story sau cập nhật"]
   J --> K
 
   L["DELETE /stories/:id (admin)"] --> M["xoá truyện"]
-  M --> N["cascade: chapters, comments, ratings,<br/>bookmarks, history_reading, notifications"]
+  M --> N["cascade: chapters, comments, ratings,<br/>bookmarks, history, notifications"]
 ```
 
 ### 6.4 Tăng lượt xem
 
 ```mermaid
 flowchart LR
-  A["POST /stories/:slug/view<br/>hoặc GET /chapters/:id"] --> B{"tìm truyện theo slug/id"}
-  B -- không có --> C["404"]
-  B -- có --> D["increment total_views + 1<br/>atomic ở DB"]
-  D --> E{"total_views đang NULL?"}
+  A["POST /stories/:slug/view<br/>hoặc GET /chapters/:id"] --> B{"truyện tồn tại?"}
+  B -- không --> C["404"]
+  B -- có --> D["total_views += 1"]
+  D --> E{"total_views NULL?"}
   E -- có --> F["set = 1"]
   E -- không --> G["giữ kết quả increment"]
   F --> H["200 { id, slug, totalViews }"]
@@ -421,7 +554,9 @@ flowchart LR
 
 ## 7. Luồng chương (Chapters)
 
-### 7.1 Thêm chương
+### 7.1 Đăng chương mới + thông báo
+
+Điểm quan trọng: **chương, thống kê truyện và thông báo được ghi trong cùng một transaction**. Nếu tạo thông báo lỗi thì chương cũng rollback, tránh trường hợp chương đã lưu nhưng client nhận lỗi.
 
 ```mermaid
 sequenceDiagram
@@ -429,19 +564,36 @@ sequenceDiagram
   actor A as Admin
   participant CC as ChaptersController
   participant CS as ChaptersService
+  participant NS as NotificationsService
   participant DB as MySQL
 
-  A->>CC: POST /api/stories/:storyId/chapters (admin)
+  A->>CC: POST /api/stories/:storyId/chapters
   CC->>CS: create(storyId, dto)
-  CS->>DB: lấy truyện -> story_type
-  CS->>CS: validate nội dung theo loại<br/>Comic: pages[]<br/>Novel: content
+  CS->>DB: lấy truyện + story_type
+  CS->>CS: validate Comic.pages / Novel.content
   CS->>DB: lấy number lớn nhất
   CS->>DB: kiểm tra trùng number
-  CS->>DB: $transaction<br/>1. tạo chapter number = max + 1<br/>2. cập nhật stories.total_chapters<br/>3. stories.last_updated = now
+  CS->>DB: BEGIN TRANSACTION
+  CS->>DB: INSERT chapter
+  CS->>DB: UPDATE stories.total_chapters
+  CS->>DB: UPDATE stories.last_updated = now
+  CS->>DB: SELECT bookmarks của truyện
+  CS->>NS: createForUsers(new_chapter, bookmark users, tx)
+  NS->>DB: INSERT notifications
+  CS->>DB: COMMIT
   CS-->>A: 201 chapter
 ```
 
-### 7.2 Đọc chương → tự tăng lượt xem
+Nội dung thông báo:
+
+- `type = new_chapter`
+- `title = "<Tên truyện> có chương mới"`
+- `message = "Chương <số>: <tên chương> đã được đăng"`
+- liên kết `story_id`, `chapter_id`, `related_id`
+
+Người nhận là toàn bộ user đã **bookmark truyện** tại thời điểm đăng chương. Người đăng chương cũng nhận thông báo nếu chính họ đã bookmark truyện.
+
+### 7.2 Đọc chương → tăng lượt xem
 
 ```mermaid
 sequenceDiagram
@@ -456,12 +608,12 @@ sequenceDiagram
   CC->>CS: findOne(id)
   CS->>DB: SELECT chapter + story
   CS->>SS: incrementViewsById(story.id)
-  SS->>DB: UPDATE stories SET total_views = total_views + 1
+  SS->>DB: UPDATE stories.total_views += 1
   DB-->>SS: total_views mới
   CS-->>R: 200 chapter + story.totalViews
 ```
 
-`GET /api/stories/:storyId/chapters` trả danh sách chương (phân trang, `order=asc|desc`) mà **không** tăng lượt xem.
+`GET /api/stories/:storyId/chapters` chỉ trả danh sách chương, **không** tăng lượt xem.
 
 ### 7.3 Cập nhật / xoá chương
 
@@ -472,15 +624,32 @@ flowchart TD
   B -- có --> D{"đổi number?"}
   D -- có --> E{"trùng number trong truyện?"}
   E -- có --> F["409 Số chương đã tồn tại"]
-  E -- không --> G["cập nhật chương<br/>last_updated = now"]
+  E -- không --> G["cập nhật chapter.last_updated"]
   D -- không --> G
-  G --> I["200 chapter"]
+  G --> H{"Novel nhận content rỗng?<br/>hoặc Comic nhận pages rỗng?"}
+  H -- có --> I["400 Nội dung không hợp lệ"]
+  H -- không --> J["200 chapter sau cập nhật"]
 
-  J["DELETE /chapters/:id (admin)"] --> K["xoá chương trong transaction"]
-  K --> L["cascade: comments của chương,<br/>history_reading, notifications"]
-  L --> M["đồng bộ total_chapters + last_updated của truyện"]
-  M --> N["200 chapter đã xoá"]
+  K["DELETE /chapters/:id (admin)"] --> L["BEGIN TRANSACTION"]
+  L --> M["DELETE chapter"]
+  M --> N["cascade: comments, history, notifications"]
+  N --> O["đếm lại chapters và cập nhật total_chapters"]
+  O --> P["KHÔNG đổi stories.last_updated"]
+  P --> Q["COMMIT → 200 chapter đã xoá"]
 ```
+
+### 7.4 Quy tắc “Mới cập nhật”
+
+```mermaid
+flowchart LR
+  A["Đăng chương mới"] --> B["stories.total_chapters = count(chapters)"]
+  A --> C["stories.last_updated = now"]
+  D["Sửa chương"] --> E["chỉ chapter.last_updated = now"]
+  F["Xoá chương"] --> G["stories.total_chapters = count(chapters)"]
+  F --> H["giữ nguyên stories.last_updated"]
+```
+
+Vì vậy xoá chương không đẩy truyện lên đầu danh sách “Mới cập nhật”; chỉ đăng chương mới mới cập nhật mốc này.
 
 ---
 
@@ -490,16 +659,16 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  A["GET /stories/:storyId/comments"] --> B{"truyện tồn tại?<br/>id hoặc slug"}
+  A["GET /stories/:storyId/comments"] --> B{"truyện tồn tại?"}
   B -- không --> C["404 Không tìm thấy truyện"]
   B -- có --> D{"có ?chapterId?"}
-  D -- có --> E["kiểm tra chương tồn tại + thuộc truyện"]
-  E -- sai --> F["404 Không tìm thấy chương<br/>hoặc 400 Chương không thuộc truyện này"]
+  D -- có --> E["kiểm tra chương thuộc truyện"]
+  E -- sai --> F["404 / 400"]
   E -- đúng --> G["where chapter_id = chương"]
   D -- không --> H["where chapter_id IS NULL<br/>bình luận chung của truyện"]
-  G --> I["lấy bình luận gốc parent_id NULL<br/>mới nhất trước, phân trang"]
+  G --> I["lấy bình luận gốc, mới nhất trước"]
   H --> I
-  I --> J["mỗi bình luận kèm replies<br/>và replyCount"]
+  I --> J["kèm replies + replyCount"]
   J --> K["200 { items, meta }"]
 ```
 
@@ -511,37 +680,26 @@ sequenceDiagram
   actor R as Độc giả
   participant CC as CommentsController
   participant CS as CommentsService
+  participant NS as NotificationsService
   participant DB as MySQL
 
-  R->>CC: POST /api/stories/:storyId/comments (Bearer)
+  R->>CC: POST /api/stories/:storyId/comments
   CC->>CS: create(user, storyId, dto)
   CS->>DB: tìm truyện theo id/slug
-  CS->>CS: trim(content), kiểm tra rỗng
+  CS->>CS: trim content, kiểm tra rỗng
   alt có chapterId
     CS->>DB: kiểm tra chương thuộc truyện
   end
   alt có parentId
     CS->>DB: lấy bình luận gốc
-    CS->>CS: kiểm tra cùng truyện,<br/>parent là bình luận gốc,<br/>cùng phạm vi chương
-    CS->>CS: kế thừa chapter_id của bình luận gốc
+    CS->>CS: kiểm tra cùng truyện / cùng chương / parent là gốc
   end
-  CS->>DB: INSERT comments
+  CS->>DB: INSERT comment
+  opt là trả lời và người nhận khác người gửi
+    CS->>NS: createForUsers(comment_reply)
+    NS->>DB: INSERT notification
+  end
   CS-->>R: 201 bình luận + user rút gọn
-```
-
-**Quy tắc kiểm tra khi trả lời**
-
-```mermaid
-flowchart TD
-  A["Có parentId?"] --> B{"bình luận gốc tồn tại?"}
-  B -- không --> C["404 Không tìm thấy bình luận gốc"]
-  B -- có --> D{"cùng truyện?"}
-  D -- không --> E["400 Bình luận không thuộc truyện này"]
-  D -- có --> F{"parent là bình luận gốc?"}
-  F -- không --> G["400 Chỉ trả lời được bình luận gốc"]
-  F -- có --> H{"chapterId gửi lên<br/>khớp chương của parent?"}
-  H -- không --> I["400 Câu trả lời phải cùng chương"]
-  H -- có hoặc không gửi --> J["chapter_id = parent.chapter_id"]
 ```
 
 ### 8.3 Sửa / xoá bình luận
@@ -549,19 +707,24 @@ flowchart TD
 ```mermaid
 flowchart TD
   A["PATCH /comments/:id"] --> B{"tồn tại?"}
-  B -- không --> C["404 Không tìm thấy bình luận"]
+  B -- không --> C["404"]
   B -- có --> D{"user_id = người gọi?"}
-  D -- không --> E["403 Bạn chỉ sửa được bình luận của mình"]
-  D -- có --> F["trim nội dung, cập nhật"]
+  D -- không --> E["403 Chỉ sửa bình luận của mình"]
+  D -- có --> F["trim nội dung + cập nhật"]
   F --> G["200 bình luận sau sửa"]
 
   H["DELETE /comments/:id"] --> I{"tồn tại?"}
   I -- không --> C
-  I -- có --> J{"chủ sở hữu<br/>hoặc role admin?"}
+  I -- có --> J{"chủ sở hữu hoặc admin?"}
   J -- không --> K["403 Không có quyền xoá"]
-  J -- có --> L["xoá bình luận<br/>cascade toàn bộ replies"]
-  L --> M["200 { deleted: true, deletedReplies }"]
+  J -- có --> L["xoá comment + cascade replies"]
+  L --> M["200 { deleted, deletedReplies }"]
 ```
+
+### 8.4 API kiểm duyệt
+
+- `GET /api/comments/me`: bình luận của chính mình, dùng ở trang profile.
+- `GET /api/comments`: admin xem tất cả; hỗ trợ `search`, `storyId`, `scope=all|story|chapter|reply`.
 
 ---
 
@@ -576,55 +739,48 @@ sequenceDiagram
   participant DB as MySQL
 
   R->>RC: POST /api/stories/:storyId/ratings { score: 1..5 }
-  RC->>RC: ValidationPipe kiểm tra score
   RC->>RS: rate(userId, storyIdOrSlug, score)
-  RS->>DB: tìm truyện theo id/slug
-  RS->>DB: upsert ratings theo unique(user_id, story_id)
-  Note over RS,DB: lần đầu created = true<br/>các lần sau chỉ đổi score
+  RS->>DB: tìm truyện
+  RS->>DB: upsert ratings theo unique(user, story)
   RS->>DB: aggregate avg(score) + count
-  RS->>DB: cập nhật stories.rating_average và stories.rating
+  RS->>DB: UPDATE stories.rating_average + rating
   RS-->>R: 200 { created, score, ratingAverage, ratingCount }
 ```
 
 ```mermaid
-flowchart TD
-  subgraph DOC["Đọc đánh giá"]
-    A1["GET /stories/:storyId/ratings"] --> A2["public, phân trang<br/>kèm user rút gọn"]
-    A3["GET /stories/:storyId/ratings/me"] --> A4["cần đăng nhập<br/>chưa chấm -> { score: null }"]
-  end
-  subgraph GHI["Ghi đánh giá"]
-    B1["POST /ratings"] --> B2["upsert theo unique(user, story)"]
-    B2 --> B3["tính lại trung bình + số lượt"]
-    B3 --> B4["cập nhật stories.rating + rating_average"]
-    C1["DELETE /ratings"] --> C2["xoá nếu có, idempotent"]
-    C2 --> B3
-  end
+flowchart LR
+  A["GET /stories/:storyId/ratings"] --> B["public, phân trang, kèm user"]
+  C["GET /stories/:storyId/ratings/me"] --> D["cần đăng nhập<br/>chưa chấm → score: null"]
+  E["POST /stories/:storyId/ratings"] --> F["upsert + tính lại trung bình"]
+  G["DELETE /stories/:storyId/ratings"] --> H["xoá nếu có, idempotent"]
+  H --> F
 ```
 
-Điểm trung bình làm tròn 2 chữ số; xoá hết đánh giá → `rating = ratingAverage = 0`, `ratingCount = 0` (count tính realtime từ bảng `ratings`).
+Điểm trung bình làm tròn 2 chữ số. Xoá hết đánh giá → `rating = ratingAverage = 0`, `ratingCount = 0`.
 
 ---
 
-## 10. Luồng đánh dấu truyện (Bookmarks)
+## 10. Luồng lưu truyện (Bookmarks)
+
+Bookmark là nguồn xác định **người theo dõi truyện** để gửi thông báo chương mới.
 
 ```mermaid
 flowchart TD
   A["POST /api/bookmarks { storyId }"] --> B{"truyện tồn tại?"}
   B -- không --> C["404 Không tìm thấy truyện"]
-  B -- có --> D{"đã đánh dấu?"}
-  D -- chưa --> E["INSERT bookmarks<br/>bookmark_count + 1"]
+  B -- có --> D{"đã lưu?"}
+  D -- chưa --> E["INSERT bookmarks<br/>bookmark_count = count"]
   D -- rồi --> F["không tạo trùng"]
   E --> G["200 { bookmarked: true, created: true }"]
   F --> H["200 { bookmarked: true, created: false }"]
 
-  I["DELETE /api/bookmarks/:storyId"] --> J{"đã đánh dấu?"}
+  I["DELETE /api/bookmarks/:storyId"] --> J{"đã lưu?"}
   J -- chưa --> K["200 { bookmarked: false, deleted: false }"]
-  J -- rồi --> L["DELETE + bookmark_count - 1"]
+  J -- rồi --> L["DELETE + bookmark_count = count"]
   L --> M["200 { bookmarked: false, deleted: true }"]
-
-  N["GET /api/bookmarks"] --> O["danh sách truyện đã đánh dấu<br/>phân trang, mới nhất trước"]
-  P["GET /api/bookmarks/:storyId"] --> Q["200 { bookmarked: boolean }"]
 ```
+
+`GET /api/bookmarks` trả danh sách truyện đã lưu; `GET /api/bookmarks/:storyId` trả `{ bookmarked }`.
 
 ---
 
@@ -642,23 +798,37 @@ sequenceDiagram
   HC->>HS: save(userId, dto)
   HS->>DB: tìm truyện theo id/slug
   HS->>DB: tìm chương + kiểm tra thuộc truyện
-  HS->>DB: upsert history_reading theo unique(user_id, story_id)<br/>chapter_id + last_read_at = now
-  HS-->>R: 200 { id, lastReadAt, story, chapter }
+  HS->>DB: upsert history_reading theo unique(user, story)
+  HS-->>R: 200 { lastReadAt, story, chapter }
 ```
 
 ```mermaid
 flowchart LR
-  A["GET /api/history"] --> B["danh sách truyện đã đọc<br/>last_read_at giảm dần<br/>kèm story + chapter"]
+  A["GET /api/history"] --> B["truyện đã đọc, last_read_at giảm dần"]
   C["GET /api/history/:storyId"] --> D{"có lịch sử?"}
   D -- không --> E["200 { chapter: null, story }"]
   D -- có --> F["200 chương đang đọc dở"]
 ```
 
-Mỗi user chỉ có **một dòng cho mỗi truyện**; đọc chương khác sẽ cập nhật dòng cũ (không sinh thêm).
+Mỗi user chỉ có một dòng lịch sử cho mỗi truyện; đọc chương khác sẽ cập nhật dòng cũ.
 
 ---
 
 ## 12. Luồng thông báo (Notifications)
+
+### 12.1 Tạo thông báo chương mới
+
+```mermaid
+flowchart TD
+  A["Admin đăng chương mới"] --> B["INSERT chapter + cập nhật story<br/>trong transaction"]
+  B --> C["Lấy bookmarks của truyện"]
+  C --> D{"có người lưu?"}
+  D -- không --> E["Không tạo thông báo"]
+  D -- có --> F["createMany notifications<br/>cùng transaction"]
+  F --> G["COMMIT chapter + notifications"]
+```
+
+### 12.2 Đọc và đánh dấu thông báo
 
 ```mermaid
 sequenceDiagram
@@ -670,15 +840,15 @@ sequenceDiagram
 
   R->>NC: GET /api/notifications?isRead&type&page&limit
   NC->>NS: findAll(userId, query)
-  NS->>DB: count + findMany theo user_id<br/>sắp created_at giảm dần
+  NS->>DB: count + findMany theo user_id
   NS->>DB: count chưa đọc
   NS-->>R: 200 { items, meta.unreadCount }
 
   R->>NC: PATCH /api/notifications/:id/read
   NC->>NS: markAsRead(userId, id)
   NS->>DB: tìm thông báo thuộc user
-  alt không tìm thấy
-    NS-->>R: 404 Không tìm thấy thông báo
+  alt không thấy
+    NS-->>R: 404
   else đã đọc
     NS-->>R: 200 { updated: false }
   else chưa đọc
@@ -688,43 +858,142 @@ sequenceDiagram
 
   R->>NC: PATCH /api/notifications/read-all
   NC->>NS: markAllAsRead(userId)
-  NS->>DB: updateMany is_read = false -> true
-  NS-->>R: 200 { updated: n, unreadCount: 0 }
+  NS->>DB: updateMany is_read = true
+  NS-->>R: 200 { updated, unreadCount: 0 }
 ```
 
-Loại thông báo (`notifications_type`): `new_chapter`, `comment_reply`, `system`. Response kèm `sourceUser`, `story`, `chapter` rút gọn để UI hiển thị và điều hướng.
+### 12.3 Panel nổi dưới nút chuông
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as Người dùng
+  participant Bell as NotificationBell
+  participant Q as React Query
+  participant API as Notifications API
+
+  U->>Bell: bấm nút chuông
+  Bell->>Q: mở panel, query notifications-preview
+  Q->>API: GET /notifications?limit=8
+  API-->>Bell: 8 thông báo mới nhất
+  Bell-->>U: panel nổi dưới nút
+  Bell->>Q: query unread-count định kỳ 60 giây
+  Bell->>Q: panel đang mở → refetch 30 giây
+
+  U->>Bell: bấm một thông báo
+  Bell->>API: PATCH /notifications/:id/read (nếu chưa đọc)
+  Bell->>U: đóng panel + điều hướng chương / truyện
+  Bell->>Q: invalidate preview + unread-count
+
+  U->>Bell: bấm “Đọc tất cả”
+  Bell->>API: PATCH /notifications/read-all
+  Bell->>Q: invalidate preview + unread-count
+  Bell-->>U: cập nhật badge và danh sách
+
+  U->>Bell: click ra ngoài / Escape
+  Bell->>U: đóng panel
+```
+
+Hành vi giao diện:
+
+- Nút chuông hiển thị ở mọi kích thước màn hình khi đã đăng nhập.
+- Panel dùng `fixed` dưới header trên mobile, `absolute` neo vào nút chuông từ breakpoint `sm`.
+- Hiển thị 8 thông báo mới nhất, icon theo loại, thời gian tương đối, trạng thái chưa đọc.
+- Bấm item: đánh dấu đã đọc rồi mở chương/truyện. Nếu đánh dấu lỗi, hiển thị toast vì panel có thể đã đóng.
+- “Đọc tất cả” cập nhật toàn bộ thông báo chưa đọc.
+- Link “Xem tất cả thông báo” dẫn tới `/notifications`.
+- Trang `/notifications` vẫn là danh sách đầy đủ, có lọc tất cả / chưa đọc và xử lý lỗi tải dữ liệu.
+
+### 12.4 Loại thông báo
+
+| Type | Nguồn | Liên kết |
+|---|---|---|
+| `new_chapter` | Có chương mới cho truyện đã lưu | `chapter_id`, `story_id` |
+| `comment_reply` | Có người trả lời bình luận | `comment_id`, `chapter_id`, `story_id` |
+| `system` | Admin broadcast | không bắt buộc |
+
+Admin có thể gửi thông báo hệ thống tới toàn bộ tài khoản đang hoạt động qua `POST /api/notifications/broadcast`.
 
 ---
 
-## 13. Luồng thể loại (Genres)
+## 13. Luồng báo cáo (Reports)
+
+### 13.1 Người dùng gửi báo cáo
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor R as Độc giả
+  participant RC as ReportsController
+  participant RS as ReportsService
+  participant DB as MySQL
+
+  R->>RC: POST /api/reports
+  Note right of R: targetType: chapter | comment<br/>targetId, reason, details?
+  RC->>RC: JwtAuthGuard + ValidationPipe
+  RC->>RS: create(user, dto)
+  RS->>DB: kiểm tra target tồn tại
+  alt target không tồn tại
+    RS-->>R: 404
+  end
+  RS->>DB: tìm báo cáo pending trùng
+  alt đã có báo cáo pending
+    RS-->>R: 409 Bạn đã báo cáo nội dung này
+  end
+  RS->>DB: INSERT reports<br/>kèm targetLabel + targetHref
+  RS-->>R: 201 báo cáo
+```
+
+### 13.2 Admin xử lý báo cáo
+
+```mermaid
+flowchart TD
+  A["GET /api/reports?status&targetType&search"] --> B["admin, phân trang"]
+  B --> C["items + meta + summary<br/>pending / resolved / dismissed"]
+
+  D["PATCH /api/reports/:id"] --> E{"báo cáo tồn tại?"}
+  E -- không --> F["404 Không tìm thấy báo cáo"]
+  E -- có --> G{"status hợp lệ?"}
+  G -- không --> H["400"]
+  G -- resolved / dismissed --> I["cập nhật status, reviewer,<br/>reviewed_at, resolution_note"]
+  I --> J["200 báo cáo sau xử lý"]
+```
+
+- `targetType = chapter`: label gồm số chương, tên chương và tên truyện; link tới `/chapter/:id`.
+- `targetType = comment`: label gồm người bình luận và đoạn trích; link tới chương hoặc truyện.
+- Một người không thể gửi trùng báo cáo `pending` cho cùng `target`.
+
+---
+
+## 14. Luồng thể loại (Genres)
 
 ```mermaid
 flowchart TD
   A["GET /api/genres?q="] --> B["public, lọc theo tên/slug"]
   C["POST /api/genres (admin)"] --> D["tự sinh slug từ tên"]
   D --> E{"trùng tên hoặc slug?"}
-  E -- có --> F["409 Thể loại đã tồn tại<br/>hoặc thêm hậu tố -2, -3"]
+  E -- có --> F["409 hoặc thêm hậu tố -2, -3"]
   E -- không --> G["201 thể loại mới"]
   H["PATCH /api/genres/:id (admin)"] --> I["cập nhật + sinh lại slug nếu đổi tên"]
   I --> J["409 nếu trùng, 404 nếu không có"]
-  K["DELETE /api/genres/:id (admin)"] --> L["xoá thể loại<br/>cascade story_genres"]
+  K["DELETE /api/genres/:id (admin)"] --> L["xoá thể loại + cascade story_genres"]
 ```
 
 ---
 
-## 14. Quy ước chung
+## 15. Quy ước response & lỗi
 
-### 14.1 Response
+### 15.1 Response thành công
 
 ```json
 {
   "success": true,
-  "message": "Thành công",
+  "message": "Success",
   "data": {}
 }
 ```
 
-Danh sách có phân trang:
+Danh sách phân trang:
 
 ```json
 {
@@ -735,37 +1004,136 @@ Danh sách có phân trang:
 }
 ```
 
-### 14.2 Mã lỗi thường gặp
+### 15.2 Mã lỗi
 
 | Mã | Khi nào |
 |---|---|
 | 400 | DTO sai, chương không thuộc truyện, reply sai phạm vi, nội dung rỗng |
 | 401 | Thiếu / hết hạn / sai token, tài khoản bị khoá |
-| 403 | Không phải admin, sửa/xoá bình luận của người khác |
-| 404 | Truyện / chương / bình luận / thông báo không tồn tại |
-| 409 | Trùng title, slug, số chương, tên thể loại |
+| 403 | Không phải admin, sửa/xoá dữ liệu của người khác |
+| 404 | Truyện / chương / bình luận / thông báo / báo cáo không tồn tại |
+| 409 | Trùng title, slug, số chương, tên thể loại, báo cáo pending |
 | 500 | Lỗi không map được ở service |
 
-### 14.3 Kiểu dữ liệu
+`PrismaExceptionFilter` map `P2002` → `409`. Các lỗi Prisma khác → `500`, mỗi request chỉ gửi đúng một response.
 
-- DB dùng `snake_case`, API trả `camelCase` (`total_chapters` → `totalChapters`, `last_updated` → `lastUpdated`).
-- `BigInt` (`total_views`) và `Decimal` (`rating`, `rating_average`) được convert sang `Number` trước khi trả JSON.
-- `Password`, `email` không bao giờ trả trong các object `user` rút gọn (chỉ `idUser`, `userName`, `avatar`).
+### 15.3 Kiểu dữ liệu
 
-### 14.4 Đồng bộ số liệu dư thừa
+- DB dùng `snake_case`, API trả `camelCase`.
+- `BigInt` (`total_views`) và `Decimal` (`rating`, `rating_average`) được convert sang `Number`.
+- Object `user` rút gọn chỉ gồm `idUser`, `userName`, `avatar`; không trả password.
+
+---
+
+## 16. Đồng bộ dữ liệu dư thừa
 
 ```mermaid
 flowchart LR
   A["Xem chương / gọi view"] --> B["stories.total_views"]
-  C["Thêm / xoá chương"] --> D["stories.total_chapters<br/>stories.last_updated"]
-  E["Thêm / bỏ bookmark"] --> F["stories.bookmark_count"]
-  G["Chấm / đổi / bỏ đánh giá"] --> H["stories.rating<br/>stories.rating_average"]
-  I["GET story"] --> J["ratingCount = count(ratings)"]
+  C["Đăng chương mới"] --> D["stories.total_chapters"]
+  C --> E["stories.last_updated"]
+  F["Xoá chương"] --> D
+  F -.->|"không đổi"| E
+  G["Thêm / bỏ bookmark"] --> H["stories.bookmark_count"]
+  I["Chấm / đổi / bỏ đánh giá"] --> J["stories.rating<br/>stories.rating_average"]
+  K["GET story"] --> L["ratingCount = count(ratings)"]
+```
+
+| Hành động | Cột được cập nhật | Ghi chú |
+|---|---|---|
+| Đọc chương / tăng view | `total_views` | atomic increment |
+| Đăng chương | `total_chapters`, `last_updated` | kèm tạo notifications trong cùng transaction |
+| Sửa chương | `chapters.last_updated` | không đổi thời gian truyện |
+| Xoá chương | `total_chapters` | **không** đổi `last_updated` |
+| Bookmark | `bookmark_count` | đếm lại sau thêm/xoá |
+| Rating | `rating`, `rating_average` | tính lại từ bảng ratings |
+
+---
+
+## 17. Luồng dữ liệu frontend
+
+### 17.1 API client và React Query
+
+```mermaid
+flowchart TD
+  A["Component / Page"] --> B["lib/api/index.ts<br/>domain API"]
+  B --> C["apiRequest()"]
+  C --> D["axios http"]
+  D -->|"gắn Bearer token"| E["NestJS /api"]
+  E --> F["ApiEnvelope { data }"]
+  F --> C
+  C --> B
+  B --> G["React Query cache"]
+  G --> A
+
+  D --> H{"401?"}
+  H -- có --> I["refreshAccessToken()"]
+  I -- thành công --> J["retry request"]
+  I -- thất bại --> K["clearSession + logout event"]
+```
+
+Các module API chính trong `src/lib/api/index.ts`:
+
+| Module | Chức năng |
+|---|---|
+| `authApi` | đăng ký, đăng nhập, logout, me |
+| `storiesApi` | danh sách, chi tiết, tạo/sửa/xoá, tăng view |
+| `chaptersApi` | danh sách, recent, chi tiết, tạo/sửa/xoá |
+| `genresApi` | CRUD thể loại |
+| `commentsApi` | xem, tạo, sửa, xoá, kiểm duyệt |
+| `ratingsApi` | xem, chấm, bỏ đánh giá |
+| `bookmarksApi` | danh sách, kiểm tra, thêm, bỏ |
+| `historyApi` | danh sách, đọc tiếp, lưu |
+| `notificationsApi` | danh sách, unread, mark read, read-all, broadcast |
+| `reportsApi` | gửi, danh sách admin, xử lý |
+| `usersApi` | hồ sơ, đổi mật khẩu, quản trị user |
+
+### 17.2 Bản đồ route frontend
+
+| Route | Chức năng |
+|---|---|
+| `/` | trang chủ |
+| `/browse` | duyệt, tìm kiếm, lọc truyện |
+| `/novels` | truyện chữ |
+| `/story/[slug]` | chi tiết truyện, danh sách chương, lưu truyện, đánh giá |
+| `/chapter/[id]` | đọc truyện tranh / chữ, bình luận, báo cáo |
+| `/profile` | hồ sơ, tủ sách, lịch sử, bình luận của tôi |
+| `/notifications` | danh sách thông báo đầy đủ |
+| `/login`, `/register` | xác thực người dùng |
+| `/admin/login` | đăng nhập quản trị |
+| `/admin/dashboard` | dashboard, users, thể loại, bình luận, thông báo, báo cáo |
+| `/admin/stories` | danh sách truyện quản trị |
+| `/admin/stories/create` | tạo truyện |
+| `/admin/stories/[slug]` | sửa truyện và quản lý chương |
+| `/about`, `/Translators` | trang thông tin |
+
+`MainLayout` bỏ header/footer ở khu vực `/admin` và `/chapter` để trang đọc/quản trị có layout riêng.
+
+### 17.3 Cấu trúc header và thông báo
+
+```mermaid
+flowchart TB
+  ROOT["RootLayout"]
+  PROVIDERS["ReduxProvider + ReactQueryProvider"]
+  MAIN["MainLayout"]
+  HEADER["HomeHeader"]
+  BELL["NotificationBell"]
+  PANEL["Popover 8 thông báo"]
+  PAGE["/notifications<br/>danh sách đầy đủ"]
+  FOOTER["Footer"]
+
+  ROOT --> PROVIDERS
+  PROVIDERS --> MAIN
+  MAIN --> HEADER
+  MAIN --> FOOTER
+  HEADER -->|"user đã đăng nhập"| BELL
+  BELL --> PANEL
+  PANEL -->|"Xem tất cả"| PAGE
 ```
 
 ---
 
-## 15. Bản đồ module
+## 18. Bản đồ module backend
 
 ```mermaid
 flowchart TB
@@ -782,14 +1150,34 @@ flowchart TB
   APP --> HIST["HistoryModule"]
   APP --> NOTI["NotificationsModule"]
   APP --> CMT["CommentsModule"]
+  APP --> REPORT["ReportsModule"]
 
-  CHA -->|import| STO
+  CHA -->|"import"| STO
+  CHA -->|"import"| NOTI
   AUTH --> USER
   RATE --> PRISMA
   BOOK --> PRISMA
   HIST --> PRISMA
   NOTI --> PRISMA
   CMT --> PRISMA
+  REPORT --> PRISMA
 ```
 
-`ChaptersModule` import `StoriesModule` để dùng `incrementViewsById` khi đọc chương.
+- `ChaptersModule` dùng `StoriesService` để tăng lượt xem và `NotificationsService` để tạo thông báo chương mới.
+- `NotificationsService.createForUsers` nhận thêm `Prisma.TransactionClient` tùy chọn để có thể ghi thông báo trong transaction của module gọi.
+- `NotificationsModule` export service để module khác dùng lại.
+
+---
+
+## 19. Checklist bất biến quan trọng
+
+- [x] Xoá chương không đổi `stories.last_updated`.
+- [x] Chỉ đăng chương mới mới cập nhật `stories.last_updated`.
+- [x] `total_chapters` luôn được đếm lại sau khi thêm/xoá chương.
+- [x] Thông báo chương mới được tạo cho user đã bookmark truyện.
+- [x] Chương, thống kê truyện và thông báo chương mới nằm trong cùng transaction.
+- [x] Mỗi thông báo chỉ được đọc/sửa bởi chính user sở hữu.
+- [x] API admin được bảo vệ bằng `JwtAuthGuard + RolesGuard`.
+- [x] Response thành công luôn có dạng `{ success, message, data }`.
+- [x] Lỗi Prisma `P2002` trả `409`, không gửi trùng response.
+- [x] Frontend không lồng `<Link>` trong `<button>`.

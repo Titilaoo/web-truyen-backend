@@ -35,6 +35,23 @@ export const notifications_type = {
 export type notifications_type = (typeof notifications_type)[keyof typeof notifications_type]
 
 
+export const reports_target_type = {
+  chapter: 'chapter',
+  comment: 'comment'
+} as const
+
+export type reports_target_type = (typeof reports_target_type)[keyof typeof reports_target_type]
+
+
+export const reports_status = {
+  pending: 'pending',
+  resolved: 'resolved',
+  dismissed: 'dismissed'
+} as const
+
+export type reports_status = (typeof reports_status)[keyof typeof reports_status]
+
+
 export const user_roles_name = {
   user: 'user',
   moderator: 'moderator',

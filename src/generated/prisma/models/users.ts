@@ -257,6 +257,8 @@ export type usersWhereInput = {
   comments?: Prisma.CommentsListRelationFilter
   notifications?: Prisma.NotificationsListRelationFilter
   source_notifications?: Prisma.NotificationsListRelationFilter
+  reports?: Prisma.ReportsListRelationFilter
+  reviewed_reports?: Prisma.ReportsListRelationFilter
 }
 
 export type usersOrderByWithRelationInput = {
@@ -278,6 +280,8 @@ export type usersOrderByWithRelationInput = {
   comments?: Prisma.commentsOrderByRelationAggregateInput
   notifications?: Prisma.notificationsOrderByRelationAggregateInput
   source_notifications?: Prisma.notificationsOrderByRelationAggregateInput
+  reports?: Prisma.reportsOrderByRelationAggregateInput
+  reviewed_reports?: Prisma.reportsOrderByRelationAggregateInput
   _relevance?: Prisma.usersOrderByRelevanceInput
 }
 
@@ -303,6 +307,8 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   comments?: Prisma.CommentsListRelationFilter
   notifications?: Prisma.NotificationsListRelationFilter
   source_notifications?: Prisma.NotificationsListRelationFilter
+  reports?: Prisma.ReportsListRelationFilter
+  reviewed_reports?: Prisma.ReportsListRelationFilter
 }, "idUser" | "idUser" | "userName" | "email">
 
 export type usersOrderByWithAggregationInput = {
@@ -353,6 +359,8 @@ export type usersCreateInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateInput = {
@@ -372,6 +380,8 @@ export type usersUncheckedCreateInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUpdateInput = {
@@ -390,6 +400,8 @@ export type usersUpdateInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateInput = {
@@ -409,6 +421,8 @@ export type usersUncheckedUpdateInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateManyInput = {
@@ -516,6 +530,36 @@ export type usersOrderByRelationAggregateInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type usersCreateNestedOneWithoutReportsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutReportsInput, Prisma.usersUncheckedCreateWithoutReportsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutReportsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersCreateNestedOneWithoutReviewed_reportsInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutReviewed_reportsInput, Prisma.usersUncheckedCreateWithoutReviewed_reportsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutReviewed_reportsInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutReportsInput, Prisma.usersUncheckedCreateWithoutReportsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutReportsInput
+  upsert?: Prisma.usersUpsertWithoutReportsInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutReportsInput, Prisma.usersUpdateWithoutReportsInput>, Prisma.usersUncheckedUpdateWithoutReportsInput>
+}
+
+export type usersUpdateOneWithoutReviewed_reportsNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutReviewed_reportsInput, Prisma.usersUncheckedCreateWithoutReviewed_reportsInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutReviewed_reportsInput
+  upsert?: Prisma.usersUpsertWithoutReviewed_reportsInput
+  disconnect?: Prisma.usersWhereInput | boolean
+  delete?: Prisma.usersWhereInput | boolean
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutReviewed_reportsInput, Prisma.usersUpdateWithoutReviewed_reportsInput>, Prisma.usersUncheckedUpdateWithoutReviewed_reportsInput>
 }
 
 export type usersCreateNestedOneWithoutRefresh_tokensInput = {
@@ -702,6 +746,194 @@ export type usersUncheckedUpdateManyWithoutStatusesNestedInput = {
   deleteMany?: Prisma.usersScalarWhereInput | Prisma.usersScalarWhereInput[]
 }
 
+export type usersCreateWithoutReportsInput = {
+  userName: string
+  email: string
+  avatar?: string | null
+  create_at: Date | string
+  last_update: Date | string
+  password: string
+  roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
+  statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
+  bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
+  ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
+}
+
+export type usersUncheckedCreateWithoutReportsInput = {
+  idUser?: number
+  userName: string
+  email: string
+  avatar?: string | null
+  create_at: Date | string
+  last_update: Date | string
+  password: string
+  role_id: string
+  status_id: string
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
+  bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
+  ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
+}
+
+export type usersCreateOrConnectWithoutReportsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutReportsInput, Prisma.usersUncheckedCreateWithoutReportsInput>
+}
+
+export type usersCreateWithoutReviewed_reportsInput = {
+  userName: string
+  email: string
+  avatar?: string | null
+  create_at: Date | string
+  last_update: Date | string
+  password: string
+  roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
+  statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
+  bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
+  ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+}
+
+export type usersUncheckedCreateWithoutReviewed_reportsInput = {
+  idUser?: number
+  userName: string
+  email: string
+  avatar?: string | null
+  create_at: Date | string
+  last_update: Date | string
+  password: string
+  role_id: string
+  status_id: string
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
+  bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
+  ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+}
+
+export type usersCreateOrConnectWithoutReviewed_reportsInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutReviewed_reportsInput, Prisma.usersUncheckedCreateWithoutReviewed_reportsInput>
+}
+
+export type usersUpsertWithoutReportsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutReportsInput, Prisma.usersUncheckedUpdateWithoutReportsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutReportsInput, Prisma.usersUncheckedCreateWithoutReportsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutReportsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutReportsInput, Prisma.usersUncheckedUpdateWithoutReportsInput>
+}
+
+export type usersUpdateWithoutReportsInput = {
+  userName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  create_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_update?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
+  statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
+  bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
+  ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
+}
+
+export type usersUncheckedUpdateWithoutReportsInput = {
+  idUser?: Prisma.IntFieldUpdateOperationsInput | number
+  userName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  create_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_update?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role_id?: Prisma.StringFieldUpdateOperationsInput | string
+  status_id?: Prisma.StringFieldUpdateOperationsInput | string
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
+  bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
+  ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type usersUpsertWithoutReviewed_reportsInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutReviewed_reportsInput, Prisma.usersUncheckedUpdateWithoutReviewed_reportsInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutReviewed_reportsInput, Prisma.usersUncheckedCreateWithoutReviewed_reportsInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutReviewed_reportsInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutReviewed_reportsInput, Prisma.usersUncheckedUpdateWithoutReviewed_reportsInput>
+}
+
+export type usersUpdateWithoutReviewed_reportsInput = {
+  userName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  create_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_update?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
+  statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
+  bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
+  ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+}
+
+export type usersUncheckedUpdateWithoutReviewed_reportsInput = {
+  idUser?: Prisma.IntFieldUpdateOperationsInput | number
+  userName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  create_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_update?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role_id?: Prisma.StringFieldUpdateOperationsInput | string
+  status_id?: Prisma.StringFieldUpdateOperationsInput | string
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
+  bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
+  ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+}
+
 export type usersCreateWithoutRefresh_tokensInput = {
   userName: string
   email: string
@@ -717,6 +949,8 @@ export type usersCreateWithoutRefresh_tokensInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutRefresh_tokensInput = {
@@ -735,6 +969,8 @@ export type usersUncheckedCreateWithoutRefresh_tokensInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutRefresh_tokensInput = {
@@ -768,6 +1004,8 @@ export type usersUpdateWithoutRefresh_tokensInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
@@ -786,6 +1024,8 @@ export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateWithoutHistory_readingInput = {
@@ -803,6 +1043,8 @@ export type usersCreateWithoutHistory_readingInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutHistory_readingInput = {
@@ -821,6 +1063,8 @@ export type usersUncheckedCreateWithoutHistory_readingInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutHistory_readingInput = {
@@ -854,6 +1098,8 @@ export type usersUpdateWithoutHistory_readingInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutHistory_readingInput = {
@@ -872,6 +1118,8 @@ export type usersUncheckedUpdateWithoutHistory_readingInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateWithoutBookmarksInput = {
@@ -889,6 +1137,8 @@ export type usersCreateWithoutBookmarksInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutBookmarksInput = {
@@ -907,6 +1157,8 @@ export type usersUncheckedCreateWithoutBookmarksInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutBookmarksInput = {
@@ -940,6 +1192,8 @@ export type usersUpdateWithoutBookmarksInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutBookmarksInput = {
@@ -958,6 +1212,8 @@ export type usersUncheckedUpdateWithoutBookmarksInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateWithoutRatingsInput = {
@@ -975,6 +1231,8 @@ export type usersCreateWithoutRatingsInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutRatingsInput = {
@@ -993,6 +1251,8 @@ export type usersUncheckedCreateWithoutRatingsInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutRatingsInput = {
@@ -1026,6 +1286,8 @@ export type usersUpdateWithoutRatingsInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRatingsInput = {
@@ -1044,6 +1306,8 @@ export type usersUncheckedUpdateWithoutRatingsInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateWithoutCommentsInput = {
@@ -1061,6 +1325,8 @@ export type usersCreateWithoutCommentsInput = {
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutCommentsInput = {
@@ -1079,6 +1345,8 @@ export type usersUncheckedCreateWithoutCommentsInput = {
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutCommentsInput = {
@@ -1112,6 +1380,8 @@ export type usersUpdateWithoutCommentsInput = {
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutCommentsInput = {
@@ -1130,6 +1400,8 @@ export type usersUncheckedUpdateWithoutCommentsInput = {
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateWithoutNotificationsInput = {
@@ -1147,6 +1419,8 @@ export type usersCreateWithoutNotificationsInput = {
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutNotificationsInput = {
@@ -1165,6 +1439,8 @@ export type usersUncheckedCreateWithoutNotificationsInput = {
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutNotificationsInput = {
@@ -1187,6 +1463,8 @@ export type usersCreateWithoutSource_notificationsInput = {
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutSource_notificationsInput = {
@@ -1205,6 +1483,8 @@ export type usersUncheckedCreateWithoutSource_notificationsInput = {
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutSource_notificationsInput = {
@@ -1238,6 +1518,8 @@ export type usersUpdateWithoutNotificationsInput = {
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutNotificationsInput = {
@@ -1256,6 +1538,8 @@ export type usersUncheckedUpdateWithoutNotificationsInput = {
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUpsertWithoutSource_notificationsInput = {
@@ -1284,6 +1568,8 @@ export type usersUpdateWithoutSource_notificationsInput = {
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutSource_notificationsInput = {
@@ -1302,6 +1588,8 @@ export type usersUncheckedUpdateWithoutSource_notificationsInput = {
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersCreateWithoutRolesInput = {
@@ -1319,6 +1607,8 @@ export type usersCreateWithoutRolesInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutRolesInput = {
@@ -1337,6 +1627,8 @@ export type usersUncheckedCreateWithoutRolesInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutRolesInput = {
@@ -1395,6 +1687,8 @@ export type usersCreateWithoutStatusesInput = {
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
 }
 
 export type usersUncheckedCreateWithoutStatusesInput = {
@@ -1413,6 +1707,8 @@ export type usersUncheckedCreateWithoutStatusesInput = {
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
   source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
 }
 
 export type usersCreateOrConnectWithoutStatusesInput = {
@@ -1467,6 +1763,8 @@ export type usersUpdateWithoutRolesInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutRolesInput = {
@@ -1485,6 +1783,8 @@ export type usersUncheckedUpdateWithoutRolesInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateManyWithoutRolesInput = {
@@ -1524,6 +1824,8 @@ export type usersUpdateWithoutStatusesInput = {
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateWithoutStatusesInput = {
@@ -1542,6 +1844,8 @@ export type usersUncheckedUpdateWithoutStatusesInput = {
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
   source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
 }
 
 export type usersUncheckedUpdateManyWithoutStatusesInput = {
@@ -1568,6 +1872,8 @@ export type UsersCountOutputType = {
   comments: number
   notifications: number
   source_notifications: number
+  reports: number
+  reviewed_reports: number
 }
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1578,6 +1884,8 @@ export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.
   comments?: boolean | UsersCountOutputTypeCountCommentsArgs
   notifications?: boolean | UsersCountOutputTypeCountNotificationsArgs
   source_notifications?: boolean | UsersCountOutputTypeCountSource_notificationsArgs
+  reports?: boolean | UsersCountOutputTypeCountReportsArgs
+  reviewed_reports?: boolean | UsersCountOutputTypeCountReviewed_reportsArgs
 }
 
 /**
@@ -1639,6 +1947,20 @@ export type UsersCountOutputTypeCountSource_notificationsArgs<ExtArgs extends ru
   where?: Prisma.notificationsWhereInput
 }
 
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.reportsWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountReviewed_reportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.reportsWhereInput
+}
+
 
 export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   idUser?: boolean
@@ -1659,6 +1981,8 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   comments?: boolean | Prisma.users$commentsArgs<ExtArgs>
   notifications?: boolean | Prisma.users$notificationsArgs<ExtArgs>
   source_notifications?: boolean | Prisma.users$source_notificationsArgs<ExtArgs>
+  reports?: boolean | Prisma.users$reportsArgs<ExtArgs>
+  reviewed_reports?: boolean | Prisma.users$reviewed_reportsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["users"]>
 
@@ -1687,6 +2011,8 @@ export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   comments?: boolean | Prisma.users$commentsArgs<ExtArgs>
   notifications?: boolean | Prisma.users$notificationsArgs<ExtArgs>
   source_notifications?: boolean | Prisma.users$source_notificationsArgs<ExtArgs>
+  reports?: boolean | Prisma.users$reportsArgs<ExtArgs>
+  reviewed_reports?: boolean | Prisma.users$reviewed_reportsArgs<ExtArgs>
   _count?: boolean | Prisma.UsersCountOutputTypeDefaultArgs<ExtArgs>
 }
 
@@ -1702,6 +2028,8 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     comments: Prisma.$commentsPayload<ExtArgs>[]
     notifications: Prisma.$notificationsPayload<ExtArgs>[]
     source_notifications: Prisma.$notificationsPayload<ExtArgs>[]
+    reports: Prisma.$reportsPayload<ExtArgs>[]
+    reviewed_reports: Prisma.$reportsPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     idUser: number
@@ -2062,6 +2390,8 @@ export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Ty
   comments<T extends Prisma.users$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$commentsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.users$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$notificationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   source_notifications<T extends Prisma.users$source_notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$source_notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$notificationsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reports<T extends Prisma.users$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$reportsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reviewed_reports<T extends Prisma.users$reviewed_reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$reviewed_reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$reportsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2613,6 +2943,54 @@ export type users$source_notificationsArgs<ExtArgs extends runtime.Types.Extensi
   take?: number
   skip?: number
   distinct?: Prisma.NotificationsScalarFieldEnum | Prisma.NotificationsScalarFieldEnum[]
+}
+
+/**
+ * users.reports
+ */
+export type users$reportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the reports
+   */
+  select?: Prisma.reportsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the reports
+   */
+  omit?: Prisma.reportsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.reportsInclude<ExtArgs> | null
+  where?: Prisma.reportsWhereInput
+  orderBy?: Prisma.reportsOrderByWithRelationInput | Prisma.reportsOrderByWithRelationInput[]
+  cursor?: Prisma.reportsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportsScalarFieldEnum | Prisma.ReportsScalarFieldEnum[]
+}
+
+/**
+ * users.reviewed_reports
+ */
+export type users$reviewed_reportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the reports
+   */
+  select?: Prisma.reportsSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the reports
+   */
+  omit?: Prisma.reportsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.reportsInclude<ExtArgs> | null
+  where?: Prisma.reportsWhereInput
+  orderBy?: Prisma.reportsOrderByWithRelationInput | Prisma.reportsOrderByWithRelationInput[]
+  cursor?: Prisma.reportsWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportsScalarFieldEnum | Prisma.ReportsScalarFieldEnum[]
 }
 
 /**

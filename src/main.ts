@@ -18,21 +18,22 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.useGlobalPipes(new ValidationPipe({
-    whitelist: true,
-    transform: true,
-  }))
-  app.useGlobalFilters(
-    new PrismaExceptionFilter(),
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+    }),
   );
+  app.useGlobalFilters(new PrismaExceptionFilter());
 
-  app.useGlobalInterceptors(
-    new ResponseInterceptor(),
-  )
+  app.useGlobalInterceptors(new ResponseInterceptor());
 
   app.setGlobalPrefix('api');
 
   await app.listen(4000);
 }
 
-bootstrap();
+bootstrap().catch((error: unknown) => {
+  console.error('Không thể khởi động ứng dụng', error);
+  process.exit(1);
+});

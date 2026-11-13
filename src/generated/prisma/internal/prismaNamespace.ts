@@ -402,6 +402,7 @@ export const ModelName = {
   stories: 'stories',
   story_genres: 'story_genres',
   users: 'users',
+  reports: 'reports',
   refresh_tokens: 'refresh_tokens',
   history_reading: 'history_reading',
   bookmarks: 'bookmarks',
@@ -425,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "chapters" | "genres" | "stories" | "story_genres" | "users" | "refresh_tokens" | "history_reading" | "bookmarks" | "ratings" | "comments" | "notifications" | "user_roles" | "user_status"
+    modelProps: "chapters" | "genres" | "stories" | "story_genres" | "users" | "reports" | "refresh_tokens" | "history_reading" | "bookmarks" | "ratings" | "comments" | "notifications" | "user_roles" | "user_status"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -756,6 +757,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.usersCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.UsersCountAggregateOutputType> | number
+        }
+      }
+    }
+    reports: {
+      payload: Prisma.$reportsPayload<ExtArgs>
+      fields: Prisma.reportsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.reportsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.reportsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>
+        }
+        findFirst: {
+          args: Prisma.reportsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.reportsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>
+        }
+        findMany: {
+          args: Prisma.reportsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>[]
+        }
+        create: {
+          args: Prisma.reportsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>
+        }
+        createMany: {
+          args: Prisma.reportsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.reportsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>
+        }
+        update: {
+          args: Prisma.reportsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>
+        }
+        deleteMany: {
+          args: Prisma.reportsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.reportsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.reportsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$reportsPayload>
+        }
+        aggregate: {
+          args: Prisma.ReportsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReports>
+        }
+        groupBy: {
+          args: Prisma.reportsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReportsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.reportsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReportsCountAggregateOutputType> | number
         }
       }
     }
@@ -1395,6 +1462,25 @@ export const UsersScalarFieldEnum = {
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
 
 
+export const ReportsScalarFieldEnum = {
+  id: 'id',
+  reporter_id: 'reporter_id',
+  target_type: 'target_type',
+  target_id: 'target_id',
+  target_label: 'target_label',
+  target_href: 'target_href',
+  reason: 'reason',
+  details: 'details',
+  status: 'status',
+  created_at: 'created_at',
+  reviewed_at: 'reviewed_at',
+  reviewed_by_id: 'reviewed_by_id',
+  resolution_note: 'resolution_note'
+} as const
+
+export type ReportsScalarFieldEnum = (typeof ReportsScalarFieldEnum)[keyof typeof ReportsScalarFieldEnum]
+
+
 export const Refresh_tokensScalarFieldEnum = {
   id: 'id',
   token_hash: 'token_hash',
@@ -1581,6 +1667,19 @@ export const usersOrderByRelevanceFieldEnum = {
 export type usersOrderByRelevanceFieldEnum = (typeof usersOrderByRelevanceFieldEnum)[keyof typeof usersOrderByRelevanceFieldEnum]
 
 
+export const reportsOrderByRelevanceFieldEnum = {
+  id: 'id',
+  target_id: 'target_id',
+  target_label: 'target_label',
+  target_href: 'target_href',
+  reason: 'reason',
+  details: 'details',
+  resolution_note: 'resolution_note'
+} as const
+
+export type reportsOrderByRelevanceFieldEnum = (typeof reportsOrderByRelevanceFieldEnum)[keyof typeof reportsOrderByRelevanceFieldEnum]
+
+
 export const refresh_tokensOrderByRelevanceFieldEnum = {
   id: 'id',
   token_hash: 'token_hash'
@@ -1718,6 +1817,20 @@ export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 
  * Reference to a field of type 'stories_story_type'
  */
 export type Enumstories_story_typeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'stories_story_type'>
+    
+
+
+/**
+ * Reference to a field of type 'reports_target_type'
+ */
+export type Enumreports_target_typeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'reports_target_type'>
+    
+
+
+/**
+ * Reference to a field of type 'reports_status'
+ */
+export type Enumreports_statusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'reports_status'>
     
 
 
@@ -1911,6 +2024,7 @@ export type GlobalOmitConfig = {
   stories?: Prisma.storiesOmit
   story_genres?: Prisma.story_genresOmit
   users?: Prisma.usersOmit
+  reports?: Prisma.reportsOmit
   refresh_tokens?: Prisma.refresh_tokensOmit
   history_reading?: Prisma.history_readingOmit
   bookmarks?: Prisma.bookmarksOmit

@@ -9,6 +9,8 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateUserDto } from './dto/createUser.dto';
 import { UpdateUserDto } from './dto/updateUser.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
+import { AdminUpdateUserDto } from './dto/admin-updateUser.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { PaginationDto } from '../common/types/pagination.dto';
 
@@ -77,8 +79,66 @@ export class UserService {
     return user;
   }
 
+  // Danh sách quyền và trạng thái để admin gán cho user
+  async getRoles() {
+    return this.prisma.user_roles.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async getStatuses() {
+    return this.prisma.user_status.findMany({
+      select: { id: true, name: true },
+    });
+  }
+
+  private async assertRoleAndStatus(roleId?: string, statusId?: string) {
+    const [role, status] = await Promise.all([
+      roleId
+        ? this.prisma.user_roles.findUnique({
+            where: { id: roleId },
+            select: { id: true },
+          })
+        : null,
+      statusId
+        ? this.prisma.user_status.findUnique({
+            where: { id: statusId },
+            select: { id: true },
+          })
+        : null,
+    ]);
+
+    if (roleId && !role) {
+      throw new BadRequestException('Quyền người dùng không hợp lệ');
+    }
+    if (statusId && !status) {
+      throw new BadRequestException('Trạng thái người dùng không hợp lệ');
+    }
+  }
+
   // Tạo user
   async create(createUserDto: CreateUserDto) {
+    const duplicate = await this.prisma.users.findFirst({
+      where: {
+        OR: [
+          { userName: createUserDto.userName.trim() },
+          { email: createUserDto.email.trim() },
+        ],
+      },
+      select: { idUser: true },
+    });
+
+    if (duplicate) {
+      throw new ConflictException(
+        'Tên người dùng hoặc email đã được sử dụng',
+      );
+    }
+
+    const roleId = createUserDto.roleId ?? 'user';
+    const statusId = createUserDto.statusId ?? 'active';
+    await this.assertRoleAndStatus(roleId, statusId);
+
     const hashedPassword = await bcrypt.hash(
       createUserDto.password,
       10,
@@ -86,13 +146,13 @@ export class UserService {
 
     return this.prisma.users.create({
       data: {
-        email: createUserDto.email,
-        userName: createUserDto.userName,
+        email: createUserDto.email.trim(),
+        userName: createUserDto.userName.trim(),
         password: hashedPassword,
         create_at: new Date(),
         last_update: new Date(),
-        role_id: 'user',
-        status_id: 'active',
+        role_id: roleId,
+        status_id: statusId,
       },
       select: {
         idUser: true,
@@ -128,8 +188,11 @@ export class UserService {
     });
   }
 
-  // Cập nhật user
-  async update(id: number, updateUserDto: UpdateUserDto) {
+  // Cập nhật user (admin có thể đổi thêm quyền và trạng thái)
+  async update(
+    id: number,
+    updateUserDto: UpdateUserDto | AdminUpdateUserDto | UpdateProfileDto,
+  ) {
     const user = await this.prisma.users.findUnique({
       where: { idUser: id },
       select: { idUser: true },
@@ -166,11 +229,16 @@ export class UserService {
       }
     }
 
+    const adminUpdate = updateUserDto as AdminUpdateUserDto;
+    await this.assertRoleAndStatus(adminUpdate.roleId, adminUpdate.statusId);
+
     const data: {
       userName?: string;
       email?: string;
       password?: string;
       avatar?: string | null;
+      role_id?: string;
+      status_id?: string;
       last_update: Date;
     } = {
       last_update: new Date(),
@@ -188,11 +256,16 @@ export class UserService {
       data.avatar = updateUserDto.avatar.trim() || null;
     }
 
-    if (updateUserDto.password !== undefined) {
-      data.password = await bcrypt.hash(
-        updateUserDto.password,
-        10,
-      );
+    if ('password' in updateUserDto && updateUserDto.password !== undefined) {
+      data.password = await bcrypt.hash(updateUserDto.password, 10);
+    }
+
+    if (adminUpdate.roleId !== undefined) {
+      data.role_id = adminUpdate.roleId;
+    }
+
+    if (adminUpdate.statusId !== undefined) {
+      data.status_id = adminUpdate.statusId;
     }
 
     return this.prisma.users.update({

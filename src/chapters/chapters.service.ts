@@ -13,6 +13,7 @@ import { Prisma } from '../generated/prisma/client';
 import { CreateChapterDto } from './dto/create-chapter.dto';
 import { UpdateChapterDto } from './dto/update-chapter.dto';
 import { QueryChaptersDto } from './dto/query-chapters.dto';
+import { PaginationDto } from '../common/types/pagination.dto';
 
 // Danh sách chương không kèm content/pages để nhẹ response
 const CHAPTER_SELECT = {
@@ -22,6 +23,13 @@ const CHAPTER_SELECT = {
   title: true,
   created_at: true,
   last_updated: true,
+} as const;
+
+const RECENT_CHAPTER_SELECT = {
+  ...CHAPTER_SELECT,
+  stories: {
+    select: { id: true, slug: true, title: true },
+  },
 } as const;
 
 const CHAPTER_DETAIL_SELECT = {
@@ -41,6 +49,9 @@ const CHAPTER_DETAIL_SELECT = {
 
 type ChapterPayload = Prisma.chaptersGetPayload<{
   select: typeof CHAPTER_SELECT;
+}>;
+type RecentChapterPayload = Prisma.chaptersGetPayload<{
+  select: typeof RECENT_CHAPTER_SELECT;
 }>;
 type ChapterDetailPayload = Prisma.chaptersGetPayload<{
   select: typeof CHAPTER_DETAIL_SELECT;
@@ -81,6 +92,18 @@ export class ChaptersService {
         totalPages: Math.ceil(total / limit),
       },
     };
+  }
+
+  // Các chương vừa đăng hoặc vừa cập nhật, dùng cho dashboard admin
+  async findRecent(paginationDto: PaginationDto) {
+    const limit = paginationDto.limit ?? 5;
+    const chapters = await this.prisma.chapters.findMany({
+      orderBy: [{ last_updated: 'desc' }, { created_at: 'desc' }],
+      take: limit,
+      select: RECENT_CHAPTER_SELECT,
+    });
+
+    return chapters.map((chapter) => this.toRecentChapterResponse(chapter));
   }
 
   // Chi tiết chương kèm nội dung (novel) hoặc danh sách trang (comic)
@@ -147,27 +170,30 @@ export class ChaptersService {
         select: CHAPTER_DETAIL_SELECT,
       });
 
-      await this.syncStoryStats(tx, storyId);
+      await this.syncStoryStats(tx, storyId, { touchUpdatedAt: true });
+
+      // Thông báo cho người đã lưu truyện, tạo cùng transaction với chương
+      const bookmarks = await tx.bookmarks.findMany({
+        where: { story_id: storyId },
+        select: { user_id: true },
+      });
+
+      await this.notifications.createForUsers(
+        {
+          userIds: bookmarks.map((bookmark) => bookmark.user_id),
+          type: 'new_chapter',
+          title: `${story.title} có chương mới`,
+          message: `Chương ${created.number}${
+            created.title ? `: ${created.title}` : ''
+          } đã được đăng`,
+          relatedId: created.id,
+          storyId,
+          chapterId: created.id,
+        },
+        tx,
+      );
 
       return created;
-    });
-
-    // Thông báo cho những người đã lưu truyện
-    const bookmarks = await this.prisma.bookmarks.findMany({
-      where: { story_id: storyId },
-      select: { user_id: true },
-    });
-
-    await this.notifications.createForUsers({
-      userIds: bookmarks.map((bookmark) => bookmark.user_id),
-      type: 'new_chapter',
-      title: `${story.title} có chương mới`,
-      message: `Chương ${chapter.number}${
-        chapter.title ? `: ${chapter.title}` : ''
-      } đã được đăng`,
-      relatedId: chapter.id,
-      storyId,
-      chapterId: chapter.id,
     });
 
     return this.toChapterDetailResponse(chapter);
@@ -177,7 +203,11 @@ export class ChaptersService {
   async update(id: string, updateChapterDto: UpdateChapterDto) {
     const chapter = await this.prisma.chapters.findUnique({
       where: { id },
-      select: { id: true, story_id: true },
+      select: {
+        id: true,
+        story_id: true,
+        stories: { select: { story_type: true } },
+      },
     });
 
     if (!chapter) {
@@ -200,10 +230,25 @@ export class ChaptersService {
     }
 
     if (updateChapterDto.content !== undefined) {
-      data.content = updateChapterDto.content;
+      const content = updateChapterDto.content.trim();
+
+      if (chapter.stories.story_type === 'Novel' && !content) {
+        throw new BadRequestException('Truyện chữ cần nội dung (content)');
+      }
+
+      data.content = content;
     }
 
     if (updateChapterDto.pages !== undefined) {
+      if (
+        chapter.stories.story_type === 'Comic' &&
+        updateChapterDto.pages.length === 0
+      ) {
+        throw new BadRequestException(
+          'Truyện tranh cần danh sách trang (pages)',
+        );
+      }
+
       data.pages = updateChapterDto.pages;
     }
 
@@ -275,16 +320,30 @@ export class ChaptersService {
     }
   }
 
-  // Cập nhật total_chapters và last_updated của truyện sau khi thêm/xóa chương
-  private async syncStoryStats(tx: Prisma.TransactionClient, storyId: string) {
+  // Đồng bộ số chương; chỉ đăng chương mới mới cập nhật last_updated của truyện
+  private async syncStoryStats(
+    tx: Prisma.TransactionClient,
+    storyId: string,
+    options: { touchUpdatedAt?: boolean } = {},
+  ) {
     const totalChapters = await tx.chapters.count({
       where: { story_id: storyId },
     });
 
     await tx.stories.update({
       where: { id: storyId },
-      data: { total_chapters: totalChapters, last_updated: new Date() },
+      data: {
+        total_chapters: totalChapters,
+        ...(options.touchUpdatedAt ? { last_updated: new Date() } : {}),
+      },
     });
+  }
+
+  private toRecentChapterResponse(chapter: RecentChapterPayload) {
+    return {
+      ...this.toChapterResponse(chapter),
+      story: chapter.stories,
+    };
   }
 
   private toChapterResponse(chapter: ChapterPayload) {

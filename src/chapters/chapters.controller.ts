@@ -14,6 +14,7 @@ import { ChaptersService } from './chapters.service';
 import { CreateChapterDto } from './dto/create-chapter.dto';
 import { UpdateChapterDto } from './dto/update-chapter.dto';
 import { QueryChaptersDto } from './dto/query-chapters.dto';
+import { PaginationDto } from '../common/types/pagination.dto';
 
 import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -30,6 +31,14 @@ export class ChaptersController {
     @Query() query: QueryChaptersDto,
   ) {
     return this.chaptersService.findAllByStory(storyId, query);
+  }
+
+  // Admin xem các chương vừa đăng/cập nhật cho dashboard
+  @Get('chapters/recent')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  findRecent(@Query() query: PaginationDto) {
+    return this.chaptersService.findRecent(query);
   }
 
   // Ai cũng xem được chi tiết chương

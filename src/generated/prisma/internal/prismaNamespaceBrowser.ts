@@ -56,6 +56,7 @@ export const ModelName = {
   stories: 'stories',
   story_genres: 'story_genres',
   users: 'users',
+  reports: 'reports',
   refresh_tokens: 'refresh_tokens',
   history_reading: 'history_reading',
   bookmarks: 'bookmarks',
@@ -149,6 +150,25 @@ export const UsersScalarFieldEnum = {
 } as const
 
 export type UsersScalarFieldEnum = (typeof UsersScalarFieldEnum)[keyof typeof UsersScalarFieldEnum]
+
+
+export const ReportsScalarFieldEnum = {
+  id: 'id',
+  reporter_id: 'reporter_id',
+  target_type: 'target_type',
+  target_id: 'target_id',
+  target_label: 'target_label',
+  target_href: 'target_href',
+  reason: 'reason',
+  details: 'details',
+  status: 'status',
+  created_at: 'created_at',
+  reviewed_at: 'reviewed_at',
+  reviewed_by_id: 'reviewed_by_id',
+  resolution_note: 'resolution_note'
+} as const
+
+export type ReportsScalarFieldEnum = (typeof ReportsScalarFieldEnum)[keyof typeof ReportsScalarFieldEnum]
 
 
 export const Refresh_tokensScalarFieldEnum = {
@@ -335,6 +355,19 @@ export const usersOrderByRelevanceFieldEnum = {
 } as const
 
 export type usersOrderByRelevanceFieldEnum = (typeof usersOrderByRelevanceFieldEnum)[keyof typeof usersOrderByRelevanceFieldEnum]
+
+
+export const reportsOrderByRelevanceFieldEnum = {
+  id: 'id',
+  target_id: 'target_id',
+  target_label: 'target_label',
+  target_href: 'target_href',
+  reason: 'reason',
+  details: 'details',
+  resolution_note: 'resolution_note'
+} as const
+
+export type reportsOrderByRelevanceFieldEnum = (typeof reportsOrderByRelevanceFieldEnum)[keyof typeof reportsOrderByRelevanceFieldEnum]
 
 
 export const refresh_tokensOrderByRelevanceFieldEnum = {

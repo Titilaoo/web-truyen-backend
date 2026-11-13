@@ -2,7 +2,6 @@ import {
   ArgumentsHost,
   Catch,
   ExceptionFilter,
-  ConflictException,
 } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 
@@ -28,10 +27,5 @@ export class PrismaExceptionFilter
       statusCode: 500,
       message: 'Database error',
     });
-
-    response.status(401).json({
-      statusCode: 401,
-      message: "Lỗi Xác Thực Từ Người Dùng",
-    })
   }
 }

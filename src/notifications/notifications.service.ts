@@ -50,14 +50,19 @@ export class NotificationsService {
   constructor(private readonly prisma: PrismaService) {}
 
   // Tạo thông báo cho nhiều người dùng (dùng cho chương mới, trả lời bình luận...)
-  async createForUsers(input: CreateNotificationsInput) {
+  // Truyền tx để gộp thông báo vào cùng transaction với nghiệp vụ chính.
+  async createForUsers(
+    input: CreateNotificationsInput,
+    tx?: Prisma.TransactionClient,
+  ) {
     const userIds = [...new Set(input.userIds)];
 
     if (userIds.length === 0) {
       return { created: 0 };
     }
 
-    const { count } = await this.prisma.notifications.createMany({
+    const client = tx ?? this.prisma;
+    const { count } = await client.notifications.createMany({
       data: userIds.map((userId) => ({
         id: randomUUID(),
         user_id: userId,

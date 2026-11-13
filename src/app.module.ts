@@ -12,6 +12,7 @@ import { RatingsModule } from './ratings/ratings.module';
 import { HistoryModule } from './history/history.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { CommentsModule } from './comments/comments.module';
+import { ReportsModule } from './reports/reports.module';
 
 @Module({
   imports: [
@@ -26,8 +27,9 @@ import { CommentsModule } from './comments/comments.module';
     HistoryModule,
     NotificationsModule,
     CommentsModule,
+    ReportsModule,
   ],
   controllers: [AppController],
-  providers: [AppService, UserModule],
+  providers: [AppService],
 })
 export class AppModule {}

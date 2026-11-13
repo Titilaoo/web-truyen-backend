@@ -65,6 +65,11 @@ export type story_genres = Prisma.story_genresModel
  */
 export type users = Prisma.usersModel
 /**
+ * Model reports
+ * 
+ */
+export type reports = Prisma.reportsModel
+/**
  * Model refresh_tokens
  * 
  */

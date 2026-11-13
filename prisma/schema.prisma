@@ -119,6 +119,37 @@ model users {
 
   notifications        notifications[] @relation("UserNotifications")
   source_notifications notifications[] @relation("SourceUserNotifications")
+
+  reports          reports[] @relation("ReportReporter")
+  reviewed_reports reports[] @relation("ReportReviewer")
+}
+
+// ======================================================
+// REPORTS
+// ======================================================
+
+model reports {
+  id              String              @id @db.VarChar(50)
+  reporter_id     Int
+  target_type     reports_target_type
+  target_id       String              @db.VarChar(50)
+  target_label    String              @db.VarChar(255)
+  target_href     String?             @db.VarChar(500)
+  reason          String              @db.VarChar(100)
+  details         String?             @db.Text
+  status          reports_status      @default(pending)
+  created_at      DateTime            @default(now()) @db.DateTime(0)
+  reviewed_at     DateTime?           @db.DateTime(0)
+  reviewed_by_id  Int?
+  resolution_note String?             @db.VarChar(500)
+
+  reporter users  @relation("ReportReporter", fields: [reporter_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "reports_ibfk_1")
+  reviewer users? @relation("ReportReviewer", fields: [reviewed_by_id], references: [idUser], onDelete: SetNull, onUpdate: NoAction, map: "reports_ibfk_2")
+
+  @@index([reporter_id], map: "reporter_id")
+  @@index([reviewed_by_id], map: "reviewed_by_id")
+  @@index([status], map: "status")
+  @@index([target_type, target_id], map: "target_type_target_id")
 }
 
 // ======================================================
@@ -293,6 +324,17 @@ enum notifications_type {
   new_chapter
   comment_reply
   system
+}
+
+enum reports_target_type {
+  chapter
+  comment
+}
+
+enum reports_status {
+  pending
+  resolved
+  dismissed
 }
 
 enum user_roles_name {

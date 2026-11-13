@@ -13,6 +13,7 @@ import { PaginationDto } from '../common/types/pagination.dto';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { QueryCommentsDto } from './dto/query-comments.dto';
+import { QueryAdminCommentsDto } from './dto/query-admin-comments.dto';
 
 const COMMENT_USER_SELECT = {
   idUser: true,
@@ -124,18 +125,20 @@ export class CommentsService {
   }
 
   // Admin xem toàn bộ bình luận trong hệ thống
-  async findAllForAdmin(paginationDto: PaginationDto) {
-    const page = paginationDto.page ?? 1;
-    const limit = paginationDto.limit ?? 10;
+  async findAllForAdmin(queryDto: QueryAdminCommentsDto) {
+    const page = queryDto.page ?? 1;
+    const limit = queryDto.limit ?? 10;
+    const where = this.buildAdminCommentWhere(queryDto);
 
     const [comments, total] = await Promise.all([
       this.prisma.comments.findMany({
+        where,
         orderBy: { created_at: 'desc' },
         skip: (page - 1) * limit,
         take: limit,
         select: COMMENT_WITH_CONTEXT_SELECT,
       }),
-      this.prisma.comments.count(),
+      this.prisma.comments.count({ where }),
     ]);
 
     return {
@@ -329,6 +332,36 @@ export class CommentsService {
     await this.prisma.comments.delete({ where: { id } });
 
     return { id, deleted: true, deletedReplies: comment._count.replies };
+  }
+
+  private buildAdminCommentWhere(
+    queryDto: QueryAdminCommentsDto,
+  ): Prisma.commentsWhereInput {
+    const where: Prisma.commentsWhereInput = {};
+
+    if (queryDto.storyId) {
+      where.story_id = queryDto.storyId;
+    }
+
+    if (queryDto.scope === 'reply') {
+      where.parent_id = { not: null };
+    } else if (queryDto.scope === 'story') {
+      where.parent_id = null;
+      where.chapter_id = null;
+    } else if (queryDto.scope === 'chapter') {
+      where.parent_id = null;
+      where.chapter_id = { not: null };
+    }
+
+    if (queryDto.search) {
+      where.OR = [
+        { content: { contains: queryDto.search } },
+        { users: { userName: { contains: queryDto.search } } },
+        { stories: { title: { contains: queryDto.search } } },
+      ];
+    }
+
+    return where;
   }
 
   private async resolveStory(storyIdOrSlug: string) {

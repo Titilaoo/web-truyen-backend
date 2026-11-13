@@ -15,7 +15,8 @@ import {
 
 import { UserService } from './user.service';
 import { CreateUserDto } from './dto/createUser.dto';
-import { UpdateUserDto } from './dto/updateUser.dto';
+import { AdminUpdateUserDto } from './dto/admin-updateUser.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { PaginationDto } from '../common/types/pagination.dto';
 
@@ -45,6 +46,19 @@ export class UserController {
     return this.userService.FindOne(user.idUser);
   }
 
+  // Admin lấy danh sách quyền và trạng thái
+  @Get('roles')
+  @Roles('admin')
+  getRoles() {
+    return this.userService.getRoles();
+  }
+
+  @Get('statuses')
+  @Roles('admin')
+  getStatuses() {
+    return this.userService.getStatuses();
+  }
+
   // Admin xem thông tin user theo ID
   @Get(':id')
   @Roles('admin')
@@ -63,9 +77,9 @@ export class UserController {
   @Patch('me')
   updateMyProfile(
     @CurrentUser() user: { idUser: number },
-    @Body() updateUserDto: UpdateUserDto,
+    @Body() updateProfileDto: UpdateProfileDto,
   ) {
-    return this.userService.update(user.idUser, updateUserDto);
+    return this.userService.update(user.idUser, updateProfileDto);
   }
 
   // Người dùng đổi mật khẩu (cần mật khẩu hiện tại)
@@ -82,7 +96,7 @@ export class UserController {
   @Roles('admin')
   update(
     @Param('id', ParseIntPipe) id: number,
-    @Body() updateUserDto: UpdateUserDto,
+    @Body() updateUserDto: AdminUpdateUserDto,
   ) {
     return this.userService.update(id, updateUserDto);
   }

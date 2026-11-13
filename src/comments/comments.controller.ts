@@ -14,6 +14,7 @@ import { CommentsService } from './comments.service';
 import { CreateCommentDto } from './dto/create-comment.dto';
 import { UpdateCommentDto } from './dto/update-comment.dto';
 import { QueryCommentsDto } from './dto/query-comments.dto';
+import { QueryAdminCommentsDto } from './dto/query-admin-comments.dto';
 import { PaginationDto } from '../common/types/pagination.dto';
 
 import { JwtAuthGuard } from '../auth/guards/jwt.guard';
@@ -49,8 +50,8 @@ export class CommentsController {
   @Get('comments')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('admin')
-  findAll(@Query() paginationDto: PaginationDto) {
-    return this.commentsService.findAllForAdmin(paginationDto);
+  findAll(@Query() queryDto: QueryAdminCommentsDto) {
+    return this.commentsService.findAllForAdmin(queryDto);
   }
 
   // Đăng bình luận / trả lời (cần đăng nhập)

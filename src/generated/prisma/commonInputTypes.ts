@@ -328,6 +328,40 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
+export type Enumreports_target_typeFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_target_type | Prisma.Enumreports_target_typeFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_target_type[]
+  notIn?: $Enums.reports_target_type[]
+  not?: Prisma.NestedEnumreports_target_typeFilter<$PrismaModel> | $Enums.reports_target_type
+}
+
+export type Enumreports_statusFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_status | Prisma.Enumreports_statusFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_status[]
+  notIn?: $Enums.reports_status[]
+  not?: Prisma.NestedEnumreports_statusFilter<$PrismaModel> | $Enums.reports_status
+}
+
+export type Enumreports_target_typeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_target_type | Prisma.Enumreports_target_typeFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_target_type[]
+  notIn?: $Enums.reports_target_type[]
+  not?: Prisma.NestedEnumreports_target_typeWithAggregatesFilter<$PrismaModel> | $Enums.reports_target_type
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumreports_target_typeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumreports_target_typeFilter<$PrismaModel>
+}
+
+export type Enumreports_statusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_status | Prisma.Enumreports_statusFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_status[]
+  notIn?: $Enums.reports_status[]
+  not?: Prisma.NestedEnumreports_statusWithAggregatesFilter<$PrismaModel> | $Enums.reports_status
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumreports_statusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumreports_statusFilter<$PrismaModel>
+}
+
 export type Enumnotifications_typeFilter<$PrismaModel = never> = {
   equals?: $Enums.notifications_type | Prisma.Enumnotifications_typeFieldRefInput<$PrismaModel>
   in?: $Enums.notifications_type[]
@@ -694,6 +728,40 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedDateTimeFilter<$PrismaModel>
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
+}
+
+export type NestedEnumreports_target_typeFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_target_type | Prisma.Enumreports_target_typeFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_target_type[]
+  notIn?: $Enums.reports_target_type[]
+  not?: Prisma.NestedEnumreports_target_typeFilter<$PrismaModel> | $Enums.reports_target_type
+}
+
+export type NestedEnumreports_statusFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_status | Prisma.Enumreports_statusFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_status[]
+  notIn?: $Enums.reports_status[]
+  not?: Prisma.NestedEnumreports_statusFilter<$PrismaModel> | $Enums.reports_status
+}
+
+export type NestedEnumreports_target_typeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_target_type | Prisma.Enumreports_target_typeFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_target_type[]
+  notIn?: $Enums.reports_target_type[]
+  not?: Prisma.NestedEnumreports_target_typeWithAggregatesFilter<$PrismaModel> | $Enums.reports_target_type
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumreports_target_typeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumreports_target_typeFilter<$PrismaModel>
+}
+
+export type NestedEnumreports_statusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.reports_status | Prisma.Enumreports_statusFieldRefInput<$PrismaModel>
+  in?: $Enums.reports_status[]
+  notIn?: $Enums.reports_status[]
+  not?: Prisma.NestedEnumreports_statusWithAggregatesFilter<$PrismaModel> | $Enums.reports_status
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumreports_statusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumreports_statusFilter<$PrismaModel>
 }
 
 export type NestedEnumnotifications_typeFilter<$PrismaModel = never> = {

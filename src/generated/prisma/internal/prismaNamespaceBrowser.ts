@@ -64,7 +64,8 @@ export const ModelName = {
   comments: 'comments',
   notifications: 'notifications',
   user_roles: 'user_roles',
-  user_status: 'user_status'
+  user_status: 'user_status',
+  site_settings: 'site_settings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -264,6 +265,15 @@ export const User_statusScalarFieldEnum = {
 export type User_statusScalarFieldEnum = (typeof User_statusScalarFieldEnum)[keyof typeof User_statusScalarFieldEnum]
 
 
+export const Site_settingsScalarFieldEnum = {
+  id: 'id',
+  facebook_page_url: 'facebook_page_url',
+  updated_at: 'updated_at'
+} as const
+
+export type Site_settingsScalarFieldEnum = (typeof Site_settingsScalarFieldEnum)[keyof typeof Site_settingsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -439,4 +449,12 @@ export const user_statusOrderByRelevanceFieldEnum = {
 } as const
 
 export type user_statusOrderByRelevanceFieldEnum = (typeof user_statusOrderByRelevanceFieldEnum)[keyof typeof user_statusOrderByRelevanceFieldEnum]
+
+
+export const site_settingsOrderByRelevanceFieldEnum = {
+  id: 'id',
+  facebook_page_url: 'facebook_page_url'
+} as const
+
+export type site_settingsOrderByRelevanceFieldEnum = (typeof site_settingsOrderByRelevanceFieldEnum)[keyof typeof site_settingsOrderByRelevanceFieldEnum]
 

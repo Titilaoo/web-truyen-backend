@@ -306,6 +306,16 @@ model user_status {
 }
 
 // ======================================================
+// SITE SETTINGS
+// ======================================================
+
+model site_settings {
+  id                String   @id @default("main") @db.VarChar(50)
+  facebook_page_url String?  @db.VarChar(500)
+  updated_at        DateTime @default(now()) @updatedAt @db.DateTime(0)
+}
+
+// ======================================================
 // ENUMS
 // ======================================================
 

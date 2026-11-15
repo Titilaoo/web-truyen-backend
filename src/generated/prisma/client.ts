@@ -109,3 +109,8 @@ export type user_roles = Prisma.user_rolesModel
  * 
  */
 export type user_status = Prisma.user_statusModel
+/**
+ * Model site_settings
+ * 
+ */
+export type site_settings = Prisma.site_settingsModel

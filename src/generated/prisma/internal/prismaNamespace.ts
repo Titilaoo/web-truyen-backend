@@ -410,7 +410,8 @@ export const ModelName = {
   comments: 'comments',
   notifications: 'notifications',
   user_roles: 'user_roles',
-  user_status: 'user_status'
+  user_status: 'user_status',
+  site_settings: 'site_settings'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "chapters" | "genres" | "stories" | "story_genres" | "users" | "reports" | "refresh_tokens" | "history_reading" | "bookmarks" | "ratings" | "comments" | "notifications" | "user_roles" | "user_status"
+    modelProps: "chapters" | "genres" | "stories" | "story_genres" | "users" | "reports" | "refresh_tokens" | "history_reading" | "bookmarks" | "ratings" | "comments" | "notifications" | "user_roles" | "user_status" | "site_settings"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1354,6 +1355,72 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    site_settings: {
+      payload: Prisma.$site_settingsPayload<ExtArgs>
+      fields: Prisma.site_settingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.site_settingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.site_settingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>
+        }
+        findFirst: {
+          args: Prisma.site_settingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.site_settingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>
+        }
+        findMany: {
+          args: Prisma.site_settingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>[]
+        }
+        create: {
+          args: Prisma.site_settingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>
+        }
+        createMany: {
+          args: Prisma.site_settingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        delete: {
+          args: Prisma.site_settingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>
+        }
+        update: {
+          args: Prisma.site_settingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.site_settingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.site_settingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        upsert: {
+          args: Prisma.site_settingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$site_settingsPayload>
+        }
+        aggregate: {
+          args: Prisma.Site_settingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSite_settings>
+        }
+        groupBy: {
+          args: Prisma.site_settingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Site_settingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.site_settingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.Site_settingsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1574,6 +1641,15 @@ export const User_statusScalarFieldEnum = {
 export type User_statusScalarFieldEnum = (typeof User_statusScalarFieldEnum)[keyof typeof User_statusScalarFieldEnum]
 
 
+export const Site_settingsScalarFieldEnum = {
+  id: 'id',
+  facebook_page_url: 'facebook_page_url',
+  updated_at: 'updated_at'
+} as const
+
+export type Site_settingsScalarFieldEnum = (typeof Site_settingsScalarFieldEnum)[keyof typeof Site_settingsScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1749,6 +1825,14 @@ export const user_statusOrderByRelevanceFieldEnum = {
 } as const
 
 export type user_statusOrderByRelevanceFieldEnum = (typeof user_statusOrderByRelevanceFieldEnum)[keyof typeof user_statusOrderByRelevanceFieldEnum]
+
+
+export const site_settingsOrderByRelevanceFieldEnum = {
+  id: 'id',
+  facebook_page_url: 'facebook_page_url'
+} as const
+
+export type site_settingsOrderByRelevanceFieldEnum = (typeof site_settingsOrderByRelevanceFieldEnum)[keyof typeof site_settingsOrderByRelevanceFieldEnum]
 
 
 
@@ -2033,6 +2117,7 @@ export type GlobalOmitConfig = {
   notifications?: Prisma.notificationsOmit
   user_roles?: Prisma.user_rolesOmit
   user_status?: Prisma.user_statusOmit
+  site_settings?: Prisma.site_settingsOmit
 }
 
 /* Types for Logging */

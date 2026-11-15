@@ -7,6 +7,7 @@ import {
 import { randomUUID } from 'crypto';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { UploadsService } from '../uploads/uploads.service';
 import { Prisma } from '../generated/prisma/client';
 import { toSlug } from '../common/utils/slug';
 import { CreateStoryDto } from './dto/create-story.dto';
@@ -32,6 +33,7 @@ const STORY_SELECT = {
   total_chapters: true,
   created_at: true,
   last_updated: true,
+  is_published: true,
   story_genres: {
     select: {
       genres: { select: { id: true, name: true, slug: true } },
@@ -44,6 +46,7 @@ const STORY_SELECT = {
 const STORY_LIST_SELECT = {
   ...STORY_SELECT,
   chapters: {
+    where: { is_hidden: false },
     select: { id: true, number: true, title: true, created_at: true },
     orderBy: { number: 'desc' as const },
     take: 2,
@@ -53,7 +56,13 @@ const STORY_LIST_SELECT = {
 const STORY_DETAIL_SELECT = {
   ...STORY_SELECT,
   chapters: {
-    select: { id: true, number: true, title: true, created_at: true },
+    select: {
+      id: true,
+      number: true,
+      title: true,
+      created_at: true,
+      is_hidden: true,
+    },
     orderBy: { number: 'asc' },
   },
 } as const;
@@ -69,7 +78,10 @@ type StoryChapterSummary = StoryListPayload['chapters'][number];
 
 @Injectable()
 export class StoriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly uploads: UploadsService,
+  ) {}
 
   // Danh sách truyện có phân trang + bộ lọc (công khai)
   async findAll(query: QueryStoriesDto) {
@@ -109,8 +121,9 @@ export class StoriesService {
     };
   }
 
-  // Chi tiết truyện theo slug, kèm danh sách chương rút gọn (công khai)
-  async findOneBySlug(slug: string) {
+  // Chi tiết truyện theo slug, kèm danh sách chương rút gọn
+  // includeHidden = true dành cho khu quản trị (thấy cả chương đang ẩn)
+  async findOneBySlug(slug: string, includeHidden = false) {
     const story = await this.prisma.stories.findUnique({
       where: { slug },
       select: STORY_DETAIL_SELECT,
@@ -120,7 +133,7 @@ export class StoriesService {
       throw new NotFoundException('Không tìm thấy truyện');
     }
 
-    return this.toStoryDetailResponse(story);
+    return this.toStoryDetailResponse(story, includeHidden);
   }
 
   // Admin tạo truyện
@@ -157,6 +170,7 @@ export class StoriesService {
             : BigInt(createStoryDto.totalViews),
         bookmark_count: createStoryDto.bookmarkCount,
         total_chapters: createStoryDto.totalChapters,
+        is_published: createStoryDto.isPublished ?? true,
         created_at: new Date(),
         last_updated: new Date(),
         story_genres: {
@@ -270,6 +284,9 @@ export class StoriesService {
     if (updateStoryDto.status !== undefined) {
       data.status = updateStoryDto.status;
     }
+    if (updateStoryDto.isPublished !== undefined) {
+      data.is_published = updateStoryDto.isPublished;
+    }
     if (updateStoryDto.rating !== undefined) {
       data.rating = updateStoryDto.rating;
     }
@@ -323,18 +340,47 @@ export class StoriesService {
   async delete(id: string) {
     await this.ensureExists(id);
 
+    // Lấy ảnh trang của toàn bộ chương trước khi cascade xoá mất
+    const chapters = await this.prisma.chapters.findMany({
+      where: { story_id: id },
+      select: { pages: true },
+    });
+
     const story = await this.prisma.stories.delete({
       where: { id },
       select: STORY_SELECT,
     });
 
+    // DB đã xoá xong thì dọn ảnh trang trên R2 (lỗi từng ảnh không chặn xoá truyện)
+    await this.deletePageImages(
+      chapters.flatMap((chapter) => this.toPages(chapter.pages)),
+    );
+
     return this.toStoryResponse(story);
+  }
+
+  // Cột pages là JSON: chỉ lấy các phần tử dạng chuỗi
+  private toPages(value: Prisma.JsonValue): string[] {
+    return Array.isArray(value)
+      ? value.filter((page): page is string => typeof page === 'string')
+      : [];
+  }
+
+  private async deletePageImages(urls: string[]) {
+    if (!urls.length) return;
+
+    await Promise.allSettled(
+      urls.map((url) => this.uploads.deleteImageByUrl(url)),
+    );
   }
 
   private async buildWhere(
     query: QueryStoriesDto,
   ): Promise<Prisma.storiesWhereInput | null> {
-    const and: Prisma.storiesWhereInput[] = [];
+    // Truyện nháp chỉ hiện khi khu quản trị yêu cầu rõ ràng
+    const and: Prisma.storiesWhereInput[] = query.includeDrafts
+      ? []
+      : [{ is_published: true }];
     const search = (query.search ?? query.q)?.trim();
 
     if (search) {
@@ -507,21 +553,31 @@ export class StoriesService {
       })),
       createdAt: story.created_at,
       lastUpdated: story.last_updated,
+      isPublished: story.is_published,
     };
   }
 
-  private toStoryDetailResponse(story: StoryDetailPayload) {
-    const latestChapters = [...story.chapters]
+  private toStoryDetailResponse(
+    story: StoryDetailPayload,
+    includeHidden = false,
+  ) {
+    // Truyện công khai không trả về chương đang ẩn
+    const chapters = includeHidden
+      ? story.chapters
+      : story.chapters.filter((chapter) => !chapter.is_hidden);
+
+    const latestChapters = [...chapters]
       .sort((a, b) => b.number - a.number)
       .slice(0, 2);
 
     return {
       ...this.toStoryResponse(story, latestChapters),
-      chapters: story.chapters.map((chapter) => ({
+      chapters: chapters.map((chapter) => ({
         id: chapter.id,
         number: chapter.number,
         title: chapter.title,
         createdAt: chapter.created_at,
+        isHidden: chapter.is_hidden,
       })),
     };
   }

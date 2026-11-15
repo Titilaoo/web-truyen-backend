@@ -59,6 +59,7 @@ export type StoriesMinAggregateOutputType = {
   alternative_title: string | null
   story_type: $Enums.stories_story_type | null
   rating_average: runtime.Decimal | null
+  is_published: boolean | null
 }
 
 export type StoriesMaxAggregateOutputType = {
@@ -78,6 +79,7 @@ export type StoriesMaxAggregateOutputType = {
   alternative_title: string | null
   story_type: $Enums.stories_story_type | null
   rating_average: runtime.Decimal | null
+  is_published: boolean | null
 }
 
 export type StoriesCountAggregateOutputType = {
@@ -97,6 +99,7 @@ export type StoriesCountAggregateOutputType = {
   alternative_title: number
   story_type: number
   rating_average: number
+  is_published: number
   _all: number
 }
 
@@ -134,6 +137,7 @@ export type StoriesMinAggregateInputType = {
   alternative_title?: true
   story_type?: true
   rating_average?: true
+  is_published?: true
 }
 
 export type StoriesMaxAggregateInputType = {
@@ -153,6 +157,7 @@ export type StoriesMaxAggregateInputType = {
   alternative_title?: true
   story_type?: true
   rating_average?: true
+  is_published?: true
 }
 
 export type StoriesCountAggregateInputType = {
@@ -172,6 +177,7 @@ export type StoriesCountAggregateInputType = {
   alternative_title?: true
   story_type?: true
   rating_average?: true
+  is_published?: true
   _all?: true
 }
 
@@ -278,6 +284,7 @@ export type StoriesGroupByOutputType = {
   alternative_title: string | null
   story_type: $Enums.stories_story_type
   rating_average: runtime.Decimal | null
+  is_published: boolean
   _count: StoriesCountAggregateOutputType | null
   _avg: StoriesAvgAggregateOutputType | null
   _sum: StoriesSumAggregateOutputType | null
@@ -320,6 +327,7 @@ export type storiesWhereInput = {
   alternative_title?: Prisma.StringNullableFilter<"stories"> | string | null
   story_type?: Prisma.Enumstories_story_typeFilter<"stories"> | $Enums.stories_story_type
   rating_average?: Prisma.DecimalNullableFilter<"stories"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFilter<"stories"> | boolean
   chapters?: Prisma.ChaptersListRelationFilter
   story_genres?: Prisma.Story_genresListRelationFilter
   bookmarks?: Prisma.BookmarksListRelationFilter
@@ -346,6 +354,7 @@ export type storiesOrderByWithRelationInput = {
   alternative_title?: Prisma.SortOrderInput | Prisma.SortOrder
   story_type?: Prisma.SortOrder
   rating_average?: Prisma.SortOrderInput | Prisma.SortOrder
+  is_published?: Prisma.SortOrder
   chapters?: Prisma.chaptersOrderByRelationAggregateInput
   story_genres?: Prisma.story_genresOrderByRelationAggregateInput
   bookmarks?: Prisma.bookmarksOrderByRelationAggregateInput
@@ -376,6 +385,7 @@ export type storiesWhereUniqueInput = Prisma.AtLeast<{
   alternative_title?: Prisma.StringNullableFilter<"stories"> | string | null
   story_type?: Prisma.Enumstories_story_typeFilter<"stories"> | $Enums.stories_story_type
   rating_average?: Prisma.DecimalNullableFilter<"stories"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFilter<"stories"> | boolean
   chapters?: Prisma.ChaptersListRelationFilter
   story_genres?: Prisma.Story_genresListRelationFilter
   bookmarks?: Prisma.BookmarksListRelationFilter
@@ -402,6 +412,7 @@ export type storiesOrderByWithAggregationInput = {
   alternative_title?: Prisma.SortOrderInput | Prisma.SortOrder
   story_type?: Prisma.SortOrder
   rating_average?: Prisma.SortOrderInput | Prisma.SortOrder
+  is_published?: Prisma.SortOrder
   _count?: Prisma.storiesCountOrderByAggregateInput
   _avg?: Prisma.storiesAvgOrderByAggregateInput
   _max?: Prisma.storiesMaxOrderByAggregateInput
@@ -429,6 +440,7 @@ export type storiesScalarWhereWithAggregatesInput = {
   alternative_title?: Prisma.StringNullableWithAggregatesFilter<"stories"> | string | null
   story_type?: Prisma.Enumstories_story_typeWithAggregatesFilter<"stories"> | $Enums.stories_story_type
   rating_average?: Prisma.DecimalNullableWithAggregatesFilter<"stories"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolWithAggregatesFilter<"stories"> | boolean
 }
 
 export type storiesCreateInput = {
@@ -448,6 +460,7 @@ export type storiesCreateInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
@@ -474,6 +487,7 @@ export type storiesUncheckedCreateInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
@@ -500,6 +514,7 @@ export type storiesUpdateInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
@@ -526,6 +541,7 @@ export type storiesUncheckedUpdateInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
@@ -552,6 +568,7 @@ export type storiesCreateManyInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
 }
 
 export type storiesUpdateManyMutationInput = {
@@ -571,6 +588,7 @@ export type storiesUpdateManyMutationInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type storiesUncheckedUpdateManyInput = {
@@ -590,6 +608,7 @@ export type storiesUncheckedUpdateManyInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type StoriesScalarRelationFilter = {
@@ -620,6 +639,7 @@ export type storiesCountOrderByAggregateInput = {
   alternative_title?: Prisma.SortOrder
   story_type?: Prisma.SortOrder
   rating_average?: Prisma.SortOrder
+  is_published?: Prisma.SortOrder
 }
 
 export type storiesAvgOrderByAggregateInput = {
@@ -647,6 +667,7 @@ export type storiesMaxOrderByAggregateInput = {
   alternative_title?: Prisma.SortOrder
   story_type?: Prisma.SortOrder
   rating_average?: Prisma.SortOrder
+  is_published?: Prisma.SortOrder
 }
 
 export type storiesMinOrderByAggregateInput = {
@@ -666,6 +687,7 @@ export type storiesMinOrderByAggregateInput = {
   alternative_title?: Prisma.SortOrder
   story_type?: Prisma.SortOrder
   rating_average?: Prisma.SortOrder
+  is_published?: Prisma.SortOrder
 }
 
 export type storiesSumOrderByAggregateInput = {
@@ -830,6 +852,7 @@ export type storiesCreateWithoutChaptersInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutStoriesInput
@@ -855,6 +878,7 @@ export type storiesUncheckedCreateWithoutChaptersInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutStoriesInput
@@ -896,6 +920,7 @@ export type storiesUpdateWithoutChaptersInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutStoriesNestedInput
@@ -921,6 +946,7 @@ export type storiesUncheckedUpdateWithoutChaptersInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutStoriesNestedInput
@@ -946,6 +972,7 @@ export type storiesCreateWithoutStory_genresInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutStoriesInput
@@ -971,6 +998,7 @@ export type storiesUncheckedCreateWithoutStory_genresInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutStoriesInput
@@ -1012,6 +1040,7 @@ export type storiesUpdateWithoutStory_genresInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutStoriesNestedInput
@@ -1037,6 +1066,7 @@ export type storiesUncheckedUpdateWithoutStory_genresInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutStoriesNestedInput
@@ -1062,6 +1092,7 @@ export type storiesCreateWithoutHistory_readingInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
@@ -1087,6 +1118,7 @@ export type storiesUncheckedCreateWithoutHistory_readingInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
@@ -1128,6 +1160,7 @@ export type storiesUpdateWithoutHistory_readingInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
@@ -1153,6 +1186,7 @@ export type storiesUncheckedUpdateWithoutHistory_readingInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
@@ -1178,6 +1212,7 @@ export type storiesCreateWithoutBookmarksInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutStoriesInput
@@ -1203,6 +1238,7 @@ export type storiesUncheckedCreateWithoutBookmarksInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutStoriesInput
@@ -1244,6 +1280,7 @@ export type storiesUpdateWithoutBookmarksInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutStoriesNestedInput
@@ -1269,6 +1306,7 @@ export type storiesUncheckedUpdateWithoutBookmarksInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutStoriesNestedInput
@@ -1294,6 +1332,7 @@ export type storiesCreateWithoutRatingsInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
@@ -1319,6 +1358,7 @@ export type storiesUncheckedCreateWithoutRatingsInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
@@ -1360,6 +1400,7 @@ export type storiesUpdateWithoutRatingsInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
@@ -1385,6 +1426,7 @@ export type storiesUncheckedUpdateWithoutRatingsInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
@@ -1410,6 +1452,7 @@ export type storiesCreateWithoutCommentsInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
@@ -1435,6 +1478,7 @@ export type storiesUncheckedCreateWithoutCommentsInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
@@ -1476,6 +1520,7 @@ export type storiesUpdateWithoutCommentsInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
@@ -1501,6 +1546,7 @@ export type storiesUncheckedUpdateWithoutCommentsInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
@@ -1526,6 +1572,7 @@ export type storiesCreateWithoutNotificationsInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutStoriesInput
@@ -1551,6 +1598,7 @@ export type storiesUncheckedCreateWithoutNotificationsInput = {
   alternative_title?: string | null
   story_type: $Enums.stories_story_type
   rating_average?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: boolean
   chapters?: Prisma.chaptersUncheckedCreateNestedManyWithoutStoriesInput
   story_genres?: Prisma.story_genresUncheckedCreateNestedManyWithoutStoriesInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutStoriesInput
@@ -1592,6 +1640,7 @@ export type storiesUpdateWithoutNotificationsInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutStoriesNestedInput
@@ -1617,6 +1666,7 @@ export type storiesUncheckedUpdateWithoutNotificationsInput = {
   alternative_title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   story_type?: Prisma.Enumstories_story_typeFieldUpdateOperationsInput | $Enums.stories_story_type
   rating_average?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  is_published?: Prisma.BoolFieldUpdateOperationsInput | boolean
   chapters?: Prisma.chaptersUncheckedUpdateManyWithoutStoriesNestedInput
   story_genres?: Prisma.story_genresUncheckedUpdateManyWithoutStoriesNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutStoriesNestedInput
@@ -1727,6 +1777,7 @@ export type storiesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   alternative_title?: boolean
   story_type?: boolean
   rating_average?: boolean
+  is_published?: boolean
   chapters?: boolean | Prisma.stories$chaptersArgs<ExtArgs>
   story_genres?: boolean | Prisma.stories$story_genresArgs<ExtArgs>
   bookmarks?: boolean | Prisma.stories$bookmarksArgs<ExtArgs>
@@ -1756,9 +1807,10 @@ export type storiesSelectScalar = {
   alternative_title?: boolean
   story_type?: boolean
   rating_average?: boolean
+  is_published?: boolean
 }
 
-export type storiesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "summary" | "cover" | "author" | "status" | "rating" | "total_views" | "bookmark_count" | "total_chapters" | "created_at" | "last_updated" | "alternative_title" | "story_type" | "rating_average", ExtArgs["result"]["stories"]>
+export type storiesOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "slug" | "title" | "summary" | "cover" | "author" | "status" | "rating" | "total_views" | "bookmark_count" | "total_chapters" | "created_at" | "last_updated" | "alternative_title" | "story_type" | "rating_average" | "is_published", ExtArgs["result"]["stories"]>
 export type storiesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   chapters?: boolean | Prisma.stories$chaptersArgs<ExtArgs>
   story_genres?: boolean | Prisma.stories$story_genresArgs<ExtArgs>
@@ -1798,6 +1850,7 @@ export type $storiesPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     alternative_title: string | null
     story_type: $Enums.stories_story_type
     rating_average: runtime.Decimal | null
+    is_published: boolean
   }, ExtArgs["result"]["stories"]>
   composites: {}
 }
@@ -2190,6 +2243,7 @@ export interface storiesFieldRefs {
   readonly alternative_title: Prisma.FieldRef<"stories", 'String'>
   readonly story_type: Prisma.FieldRef<"stories", 'stories_story_type'>
   readonly rating_average: Prisma.FieldRef<"stories", 'Decimal'>
+  readonly is_published: Prisma.FieldRef<"stories", 'Boolean'>
 }
     
 

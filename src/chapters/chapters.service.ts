@@ -9,6 +9,7 @@ import { randomUUID } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { StoriesService } from '../stories/stories.service';
+import { UploadsService } from '../uploads/uploads.service';
 import { Prisma } from '../generated/prisma/client';
 import { CreateChapterDto } from './dto/create-chapter.dto';
 import { UpdateChapterDto } from './dto/update-chapter.dto';
@@ -23,6 +24,7 @@ const CHAPTER_SELECT = {
   title: true,
   created_at: true,
   last_updated: true,
+  is_hidden: true,
 } as const;
 
 const RECENT_CHAPTER_SELECT = {
@@ -63,6 +65,7 @@ export class ChaptersService {
     private readonly prisma: PrismaService,
     private readonly storiesService: StoriesService,
     private readonly notifications: NotificationsService,
+    private readonly uploads: UploadsService,
   ) {}
 
   // Danh sách chương của một truyện (công khai, có phân trang)
@@ -72,15 +75,18 @@ export class ChaptersService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
+    // Danh sách công khai không trả về chương đang ẩn
+    const where = { story_id: storyId, is_hidden: false };
+
     const [chapters, total] = await Promise.all([
       this.prisma.chapters.findMany({
-        where: { story_id: storyId },
+        where,
         orderBy: { number: query.order === 'desc' ? 'desc' : 'asc' },
         skip: (page - 1) * limit,
         take: limit,
         select: CHAPTER_SELECT,
       }),
-      this.prisma.chapters.count({ where: { story_id: storyId } }),
+      this.prisma.chapters.count({ where }),
     ]);
 
     return {
@@ -164,6 +170,7 @@ export class ChaptersService {
           title: createChapterDto.title,
           content,
           pages,
+          is_hidden: createChapterDto.isHidden ?? false,
           created_at: new Date(),
           last_updated: new Date(),
         },
@@ -229,6 +236,10 @@ export class ChaptersService {
       data.title = updateChapterDto.title;
     }
 
+    if (updateChapterDto.isHidden !== undefined) {
+      data.is_hidden = updateChapterDto.isHidden;
+    }
+
     if (updateChapterDto.content !== undefined) {
       const content = updateChapterDto.content.trim();
 
@@ -265,7 +276,7 @@ export class ChaptersService {
   async delete(id: string) {
     const chapter = await this.prisma.chapters.findUnique({
       where: { id },
-      select: CHAPTER_SELECT,
+      select: { ...CHAPTER_SELECT, pages: true },
     });
 
     if (!chapter) {
@@ -276,6 +287,15 @@ export class ChaptersService {
       await tx.chapters.delete({ where: { id } });
       await this.syncStoryStats(tx, chapter.story_id);
     });
+
+    // DB đã xoá xong thì dọn ảnh trang trên R2 (lỗi từng ảnh không chặn xoá chương)
+    const pages = this.toPages(chapter.pages);
+
+    if (pages.length) {
+      await Promise.allSettled(
+        pages.map((url) => this.uploads.deleteImageByUrl(url)),
+      );
+    }
 
     return this.toChapterResponse(chapter);
   }
@@ -354,6 +374,7 @@ export class ChaptersService {
       title: chapter.title,
       createdAt: chapter.created_at,
       lastUpdated: chapter.last_updated,
+      isHidden: chapter.is_hidden,
     };
   }
 

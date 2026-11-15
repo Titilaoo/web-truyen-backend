@@ -750,10 +750,6 @@ export type Enumnotifications_typeFieldUpdateOperationsInput = {
   set?: $Enums.notifications_type
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type notificationsCreateWithoutChaptersInput = {
   id: string
   type: $Enums.notifications_type

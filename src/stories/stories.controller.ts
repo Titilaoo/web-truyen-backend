@@ -32,9 +32,16 @@ export class StoriesController {
   }
 
   // Ai cũng xem được chi tiết truyện theo slug
+  // Khu quản trị truyền ?includeHidden=true để thấy cả chương đang ẩn
   @Get(':slug')
-  findOne(@Param('slug') slug: string) {
-    return this.storiesService.findOneBySlug(slug);
+  findOne(
+    @Param('slug') slug: string,
+    @Query('includeHidden') includeHidden?: string,
+  ) {
+    return this.storiesService.findOneBySlug(
+      slug,
+      includeHidden === 'true' || includeHidden === '1',
+    );
   }
 
   // Công khai: tăng lượt xem khi người đọc mở truyện

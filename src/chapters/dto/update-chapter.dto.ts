@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -7,7 +8,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class UpdateChapterDto {
   @IsOptional()
@@ -32,4 +33,10 @@ export class UpdateChapterDto {
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
   pages?: string[];
+
+  // Ẩn/hiện chương (true = ẩn khỏi danh sách công khai)
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isHidden?: boolean;
 }

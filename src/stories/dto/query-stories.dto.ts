@@ -1,5 +1,11 @@
 import { Transform } from 'class-transformer';
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  IsBoolean,
+  IsIn,
+  IsOptional,
+  IsString,
+  MaxLength,
+} from 'class-validator';
 
 import { PaginationDto } from '../../common/types/pagination.dto';
 
@@ -59,4 +65,10 @@ export class QueryStoriesDto extends PaginationDto {
   )
   @IsIn([...SORT_FIELDS, 'views', 'az'])
   sort?: (typeof SORT_FIELDS)[number] | 'views' | 'az';
+
+  // Khu quản trị truyền true để thấy cả truyện nháp
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  includeDrafts?: boolean;
 }

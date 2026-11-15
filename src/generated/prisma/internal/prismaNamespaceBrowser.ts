@@ -92,7 +92,8 @@ export const ChaptersScalarFieldEnum = {
   pages: 'pages',
   created_at: 'created_at',
   last_updated: 'last_updated',
-  content: 'content'
+  content: 'content',
+  is_hidden: 'is_hidden'
 } as const
 
 export type ChaptersScalarFieldEnum = (typeof ChaptersScalarFieldEnum)[keyof typeof ChaptersScalarFieldEnum]
@@ -123,7 +124,8 @@ export const StoriesScalarFieldEnum = {
   last_updated: 'last_updated',
   alternative_title: 'alternative_title',
   story_type: 'story_type',
-  rating_average: 'rating_average'
+  rating_average: 'rating_average',
+  is_published: 'is_published'
 } as const
 
 export type StoriesScalarFieldEnum = (typeof StoriesScalarFieldEnum)[keyof typeof StoriesScalarFieldEnum]

@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -7,7 +8,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class CreateChapterDto {
   // Bỏ trống thì tự lấy số chương kế tiếp của truyện
@@ -33,4 +34,10 @@ export class CreateChapterDto {
   @IsString({ each: true })
   @IsNotEmpty({ each: true })
   pages?: string[];
+
+  // true = đăng ở trạng thái ẩn
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isHidden?: boolean;
 }

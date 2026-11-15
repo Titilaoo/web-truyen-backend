@@ -1,5 +1,6 @@
 import {
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNotEmpty,
@@ -56,6 +57,12 @@ export class CreateStoryDto {
   @IsOptional()
   @IsIn(STORY_STATUSES)
   status?: (typeof STORY_STATUSES)[number];
+
+  // false = lưu nháp (chỉ hiện trong khu quản trị). Mặc định đăng công khai
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true')
+  @IsBoolean()
+  isPublished?: boolean;
 
   @IsOptional()
   @Type(() => Number)

@@ -1468,7 +1468,8 @@ export const ChaptersScalarFieldEnum = {
   pages: 'pages',
   created_at: 'created_at',
   last_updated: 'last_updated',
-  content: 'content'
+  content: 'content',
+  is_hidden: 'is_hidden'
 } as const
 
 export type ChaptersScalarFieldEnum = (typeof ChaptersScalarFieldEnum)[keyof typeof ChaptersScalarFieldEnum]
@@ -1499,7 +1500,8 @@ export const StoriesScalarFieldEnum = {
   last_updated: 'last_updated',
   alternative_title: 'alternative_title',
   story_type: 'story_type',
-  rating_average: 'rating_average'
+  rating_average: 'rating_average',
+  is_published: 'is_published'
 } as const
 
 export type StoriesScalarFieldEnum = (typeof StoriesScalarFieldEnum)[keyof typeof StoriesScalarFieldEnum]
@@ -1877,6 +1879,13 @@ export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
 
 
 /**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+/**
  * Reference to a field of type 'stories_status'
  */
 export type Enumstories_statusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'stories_status'>
@@ -1922,13 +1931,6 @@ export type Enumreports_statusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
  * Reference to a field of type 'notifications_type'
  */
 export type Enumnotifications_typeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'notifications_type'>
-    
-
-
-/**
- * Reference to a field of type 'Boolean'
- */
-export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 

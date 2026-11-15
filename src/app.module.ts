@@ -14,6 +14,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { CommentsModule } from './comments/comments.module';
 import { ReportsModule } from './reports/reports.module';
 import { SettingsModule } from './settings/settings.module';
+import { UploadsModule } from './uploads/uploads.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { SettingsModule } from './settings/settings.module';
     CommentsModule,
     ReportsModule,
     SettingsModule,
+    UploadsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

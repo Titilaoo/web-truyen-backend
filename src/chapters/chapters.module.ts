@@ -5,9 +5,10 @@ import { ChaptersService } from './chapters.service';
 import { PrismaModule } from '../prisma/prisma.module';
 import { StoriesModule } from '../stories/stories.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { UploadsModule } from '../uploads/uploads.module';
 
 @Module({
-  imports: [PrismaModule, StoriesModule, NotificationsModule],
+  imports: [PrismaModule, StoriesModule, NotificationsModule, UploadsModule],
   controllers: [ChaptersController],
   providers: [ChaptersService],
   exports: [ChaptersService],

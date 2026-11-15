@@ -42,6 +42,7 @@ export type ChaptersMinAggregateOutputType = {
   created_at: Date | null
   last_updated: Date | null
   content: string | null
+  is_hidden: boolean | null
 }
 
 export type ChaptersMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type ChaptersMaxAggregateOutputType = {
   created_at: Date | null
   last_updated: Date | null
   content: string | null
+  is_hidden: boolean | null
 }
 
 export type ChaptersCountAggregateOutputType = {
@@ -63,6 +65,7 @@ export type ChaptersCountAggregateOutputType = {
   created_at: number
   last_updated: number
   content: number
+  is_hidden: number
   _all: number
 }
 
@@ -83,6 +86,7 @@ export type ChaptersMinAggregateInputType = {
   created_at?: true
   last_updated?: true
   content?: true
+  is_hidden?: true
 }
 
 export type ChaptersMaxAggregateInputType = {
@@ -93,6 +97,7 @@ export type ChaptersMaxAggregateInputType = {
   created_at?: true
   last_updated?: true
   content?: true
+  is_hidden?: true
 }
 
 export type ChaptersCountAggregateInputType = {
@@ -104,6 +109,7 @@ export type ChaptersCountAggregateInputType = {
   created_at?: true
   last_updated?: true
   content?: true
+  is_hidden?: true
   _all?: true
 }
 
@@ -202,6 +208,7 @@ export type ChaptersGroupByOutputType = {
   created_at: Date | null
   last_updated: Date | null
   content: string
+  is_hidden: boolean
   _count: ChaptersCountAggregateOutputType | null
   _avg: ChaptersAvgAggregateOutputType | null
   _sum: ChaptersSumAggregateOutputType | null
@@ -236,6 +243,7 @@ export type chaptersWhereInput = {
   created_at?: Prisma.DateTimeNullableFilter<"chapters"> | Date | string | null
   last_updated?: Prisma.DateTimeNullableFilter<"chapters"> | Date | string | null
   content?: Prisma.StringFilter<"chapters"> | string
+  is_hidden?: Prisma.BoolFilter<"chapters"> | boolean
   stories?: Prisma.XOR<Prisma.StoriesScalarRelationFilter, Prisma.storiesWhereInput>
   history_reading?: Prisma.History_readingListRelationFilter
   notifications?: Prisma.NotificationsListRelationFilter
@@ -251,6 +259,7 @@ export type chaptersOrderByWithRelationInput = {
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   last_updated?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
+  is_hidden?: Prisma.SortOrder
   stories?: Prisma.storiesOrderByWithRelationInput
   history_reading?: Prisma.history_readingOrderByRelationAggregateInput
   notifications?: Prisma.notificationsOrderByRelationAggregateInput
@@ -271,6 +280,7 @@ export type chaptersWhereUniqueInput = Prisma.AtLeast<{
   created_at?: Prisma.DateTimeNullableFilter<"chapters"> | Date | string | null
   last_updated?: Prisma.DateTimeNullableFilter<"chapters"> | Date | string | null
   content?: Prisma.StringFilter<"chapters"> | string
+  is_hidden?: Prisma.BoolFilter<"chapters"> | boolean
   stories?: Prisma.XOR<Prisma.StoriesScalarRelationFilter, Prisma.storiesWhereInput>
   history_reading?: Prisma.History_readingListRelationFilter
   notifications?: Prisma.NotificationsListRelationFilter
@@ -286,6 +296,7 @@ export type chaptersOrderByWithAggregationInput = {
   created_at?: Prisma.SortOrderInput | Prisma.SortOrder
   last_updated?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
+  is_hidden?: Prisma.SortOrder
   _count?: Prisma.chaptersCountOrderByAggregateInput
   _avg?: Prisma.chaptersAvgOrderByAggregateInput
   _max?: Prisma.chaptersMaxOrderByAggregateInput
@@ -305,6 +316,7 @@ export type chaptersScalarWhereWithAggregatesInput = {
   created_at?: Prisma.DateTimeNullableWithAggregatesFilter<"chapters"> | Date | string | null
   last_updated?: Prisma.DateTimeNullableWithAggregatesFilter<"chapters"> | Date | string | null
   content?: Prisma.StringWithAggregatesFilter<"chapters"> | string
+  is_hidden?: Prisma.BoolWithAggregatesFilter<"chapters"> | boolean
 }
 
 export type chaptersCreateInput = {
@@ -315,6 +327,7 @@ export type chaptersCreateInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
@@ -330,6 +343,7 @@ export type chaptersUncheckedCreateInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
@@ -343,6 +357,7 @@ export type chaptersUpdateInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
@@ -358,6 +373,7 @@ export type chaptersUncheckedUpdateInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
@@ -372,6 +388,7 @@ export type chaptersCreateManyInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
 }
 
 export type chaptersUpdateManyMutationInput = {
@@ -382,6 +399,7 @@ export type chaptersUpdateManyMutationInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type chaptersUncheckedUpdateManyInput = {
@@ -393,6 +411,7 @@ export type chaptersUncheckedUpdateManyInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type chaptersOrderByRelevanceInput = {
@@ -415,6 +434,7 @@ export type chaptersCountOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   last_updated?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  is_hidden?: Prisma.SortOrder
 }
 
 export type chaptersAvgOrderByAggregateInput = {
@@ -429,6 +449,7 @@ export type chaptersMaxOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   last_updated?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  is_hidden?: Prisma.SortOrder
 }
 
 export type chaptersMinOrderByAggregateInput = {
@@ -439,6 +460,7 @@ export type chaptersMinOrderByAggregateInput = {
   created_at?: Prisma.SortOrder
   last_updated?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  is_hidden?: Prisma.SortOrder
 }
 
 export type chaptersSumOrderByAggregateInput = {
@@ -483,6 +505,10 @@ export type NullableStringFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
 }
 
 export type chaptersCreateNestedManyWithoutStoriesInput = {
@@ -581,6 +607,7 @@ export type chaptersCreateWithoutStoriesInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
@@ -594,6 +621,7 @@ export type chaptersUncheckedCreateWithoutStoriesInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
@@ -637,6 +665,7 @@ export type chaptersScalarWhereInput = {
   created_at?: Prisma.DateTimeNullableFilter<"chapters"> | Date | string | null
   last_updated?: Prisma.DateTimeNullableFilter<"chapters"> | Date | string | null
   content?: Prisma.StringFilter<"chapters"> | string
+  is_hidden?: Prisma.BoolFilter<"chapters"> | boolean
 }
 
 export type chaptersCreateWithoutHistory_readingInput = {
@@ -647,6 +676,7 @@ export type chaptersCreateWithoutHistory_readingInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
@@ -661,6 +691,7 @@ export type chaptersUncheckedCreateWithoutHistory_readingInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
 }
@@ -689,6 +720,7 @@ export type chaptersUpdateWithoutHistory_readingInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
@@ -703,6 +735,7 @@ export type chaptersUncheckedUpdateWithoutHistory_readingInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
 }
@@ -715,6 +748,7 @@ export type chaptersCreateWithoutCommentsInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsCreateNestedManyWithoutChaptersInput
@@ -729,6 +763,7 @@ export type chaptersUncheckedCreateWithoutCommentsInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutChaptersInput
 }
@@ -757,6 +792,7 @@ export type chaptersUpdateWithoutCommentsInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
@@ -771,6 +807,7 @@ export type chaptersUncheckedUpdateWithoutCommentsInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
 }
@@ -783,6 +820,7 @@ export type chaptersCreateWithoutNotificationsInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   stories: Prisma.storiesCreateNestedOneWithoutChaptersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsCreateNestedManyWithoutChaptersInput
@@ -797,6 +835,7 @@ export type chaptersUncheckedCreateWithoutNotificationsInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutChaptersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutChaptersInput
 }
@@ -825,6 +864,7 @@ export type chaptersUpdateWithoutNotificationsInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   stories?: Prisma.storiesUpdateOneRequiredWithoutChaptersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
@@ -839,6 +879,7 @@ export type chaptersUncheckedUpdateWithoutNotificationsInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
 }
@@ -851,6 +892,7 @@ export type chaptersCreateManyStoriesInput = {
   created_at?: Date | string | null
   last_updated?: Date | string | null
   content: string
+  is_hidden?: boolean
 }
 
 export type chaptersUpdateWithoutStoriesInput = {
@@ -861,6 +903,7 @@ export type chaptersUpdateWithoutStoriesInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   history_reading?: Prisma.history_readingUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutChaptersNestedInput
@@ -874,6 +917,7 @@ export type chaptersUncheckedUpdateWithoutStoriesInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutChaptersNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutChaptersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutChaptersNestedInput
@@ -887,6 +931,7 @@ export type chaptersUncheckedUpdateManyWithoutStoriesInput = {
   created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   last_updated?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  is_hidden?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -947,6 +992,7 @@ export type chaptersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   created_at?: boolean
   last_updated?: boolean
   content?: boolean
+  is_hidden?: boolean
   stories?: boolean | Prisma.storiesDefaultArgs<ExtArgs>
   history_reading?: boolean | Prisma.chapters$history_readingArgs<ExtArgs>
   notifications?: boolean | Prisma.chapters$notificationsArgs<ExtArgs>
@@ -965,9 +1011,10 @@ export type chaptersSelectScalar = {
   created_at?: boolean
   last_updated?: boolean
   content?: boolean
+  is_hidden?: boolean
 }
 
-export type chaptersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "story_id" | "number" | "title" | "pages" | "created_at" | "last_updated" | "content", ExtArgs["result"]["chapters"]>
+export type chaptersOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "story_id" | "number" | "title" | "pages" | "created_at" | "last_updated" | "content" | "is_hidden", ExtArgs["result"]["chapters"]>
 export type chaptersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   stories?: boolean | Prisma.storiesDefaultArgs<ExtArgs>
   history_reading?: boolean | Prisma.chapters$history_readingArgs<ExtArgs>
@@ -993,6 +1040,7 @@ export type $chaptersPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     created_at: Date | null
     last_updated: Date | null
     content: string
+    is_hidden: boolean
   }, ExtArgs["result"]["chapters"]>
   composites: {}
 }
@@ -1374,6 +1422,7 @@ export interface chaptersFieldRefs {
   readonly created_at: Prisma.FieldRef<"chapters", 'DateTime'>
   readonly last_updated: Prisma.FieldRef<"chapters", 'DateTime'>
   readonly content: Prisma.FieldRef<"chapters", 'String'>
+  readonly is_hidden: Prisma.FieldRef<"chapters", 'Boolean'>
 }
     
 

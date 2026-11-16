@@ -37,7 +37,7 @@ export class UpdateStoryDto {
 
   @IsOptional()
   @IsString()
-  @MaxLength(255)
+  @MaxLength(3000)
   summary?: string;
 
   @IsOptional()

@@ -92,7 +92,7 @@ export const ChaptersScalarFieldEnum = {
   pages: 'pages',
   created_at: 'created_at',
   last_updated: 'last_updated',
-  content: 'content',
+  content_txt_url: 'content_txt_url',
   is_hidden: 'is_hidden'
 } as const
 
@@ -320,7 +320,7 @@ export const chaptersOrderByRelevanceFieldEnum = {
   id: 'id',
   story_id: 'story_id',
   title: 'title',
-  content: 'content'
+  content_txt_url: 'content_txt_url'
 } as const
 
 export type chaptersOrderByRelevanceFieldEnum = (typeof chaptersOrderByRelevanceFieldEnum)[keyof typeof chaptersOrderByRelevanceFieldEnum]

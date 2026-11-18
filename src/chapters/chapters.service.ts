@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { randomUUID } from 'crypto';
@@ -10,6 +11,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { StoriesService } from '../stories/stories.service';
 import { UploadsService } from '../uploads/uploads.service';
+import {
+  buildChapterTxt,
+  stripChapterTxtHeading,
+} from '../common/utils/chapter-text';
 import { Prisma } from '../generated/prisma/client';
 import { CreateChapterDto } from './dto/create-chapter.dto';
 import { UpdateChapterDto } from './dto/update-chapter.dto';
@@ -34,9 +39,10 @@ const RECENT_CHAPTER_SELECT = {
   },
 } as const;
 
+// Truyện chữ: nội dung nằm trong file TXT trên cloud, DB chỉ giữ content_txt_url
 const CHAPTER_DETAIL_SELECT = {
   ...CHAPTER_SELECT,
-  content: true,
+  content_txt_url: true,
   pages: true,
   stories: {
     select: {
@@ -61,6 +67,8 @@ type ChapterDetailPayload = Prisma.chaptersGetPayload<{
 
 @Injectable()
 export class ChaptersService {
+  private readonly logger = new Logger(ChaptersService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storiesService: StoriesService,
@@ -124,11 +132,25 @@ export class ChaptersService {
       throw new NotFoundException('Không tìm thấy chương');
     }
 
-    const totalViews = await this.storiesService.incrementViewsById(
-      chapter.stories.id,
-    );
+    const [content, totalViews] = await Promise.all([
+      this.readChapterContent(chapter),
+      this.storiesService.incrementViewsById(chapter.stories.id),
+    ]);
 
-    return this.toChapterDetailResponse(chapter, totalViews);
+    return this.toChapterDetailResponse(chapter, content, totalViews);
+  }
+
+  // Nội dung chương chữ được tải từ file TXT trên cloud (có cache ở UploadsService)
+  private async readChapterContent(
+    chapter: Pick<ChapterDetailPayload, 'content_txt_url' | 'title'>,
+  ) {
+    if (!chapter.content_txt_url) {
+      return '';
+    }
+
+    const text = await this.uploads.fetchChapterTxt(chapter.content_txt_url);
+
+    return stripChapterTxtHeading(text, chapter.title);
   }
 
   // Admin thêm chương cho truyện
@@ -161,49 +183,72 @@ export class ChaptersService {
 
     await this.assertNumberAvailable(storyId, number);
 
-    const chapter = await this.prisma.$transaction(async (tx) => {
-      const created = await tx.chapters.create({
-        data: {
-          id: randomUUID(),
-          story_id: storyId,
-          number,
-          title: createChapterDto.title,
-          content,
-          pages,
-          is_hidden: createChapterDto.isHidden ?? false,
-          created_at: new Date(),
-          last_updated: new Date(),
-        },
-        select: CHAPTER_DETAIL_SELECT,
+    // Truyện chữ: đẩy nội dung lên cloud trước, DB chỉ lưu URL của file TXT
+    const contentTxtUrl =
+      story.story_type === 'Novel'
+        ? (
+            await this.uploads.uploadChapterTxt(
+              buildChapterTxt(createChapterDto.title ?? '', content),
+            )
+          ).url
+        : null;
+
+    let chapter: ChapterDetailPayload;
+
+    try {
+      chapter = await this.prisma.$transaction(async (tx) => {
+        const created = await tx.chapters.create({
+          data: {
+            id: randomUUID(),
+            story_id: storyId,
+            number,
+            title: createChapterDto.title,
+            content_txt_url: contentTxtUrl,
+            pages,
+            is_hidden: createChapterDto.isHidden ?? false,
+            created_at: new Date(),
+            last_updated: new Date(),
+          },
+          select: CHAPTER_DETAIL_SELECT,
+        });
+
+        await this.syncStoryStats(tx, storyId, { touchUpdatedAt: true });
+
+        // Thông báo cho người đã lưu truyện, tạo cùng transaction với chương
+        const bookmarks = await tx.bookmarks.findMany({
+          where: { story_id: storyId },
+          select: { user_id: true },
+        });
+
+        await this.notifications.createForUsers(
+          {
+            userIds: bookmarks.map((bookmark) => bookmark.user_id),
+            type: 'new_chapter',
+            title: `${story.title} có chương mới`,
+            message: `Chương ${created.number}${
+              created.title ? `: ${created.title}` : ''
+            } đã được đăng`,
+            relatedId: created.id,
+            storyId,
+            chapterId: created.id,
+          },
+          tx,
+        );
+
+        return created;
       });
+    } catch (error) {
+      // Ghi DB lỗi thì file TXT vừa đẩy lên cloud thành rác → dọn luôn
+      if (contentTxtUrl) {
+        await Promise.allSettled([
+          this.uploads.deleteImageByUrl(contentTxtUrl),
+        ]);
+      }
 
-      await this.syncStoryStats(tx, storyId, { touchUpdatedAt: true });
+      throw error;
+    }
 
-      // Thông báo cho người đã lưu truyện, tạo cùng transaction với chương
-      const bookmarks = await tx.bookmarks.findMany({
-        where: { story_id: storyId },
-        select: { user_id: true },
-      });
-
-      await this.notifications.createForUsers(
-        {
-          userIds: bookmarks.map((bookmark) => bookmark.user_id),
-          type: 'new_chapter',
-          title: `${story.title} có chương mới`,
-          message: `Chương ${created.number}${
-            created.title ? `: ${created.title}` : ''
-          } đã được đăng`,
-          relatedId: created.id,
-          storyId,
-          chapterId: created.id,
-        },
-        tx,
-      );
-
-      return created;
-    });
-
-    return this.toChapterDetailResponse(chapter);
+    return this.toChapterDetailResponse(chapter, content);
   }
 
   // Admin cập nhật chương
@@ -213,6 +258,8 @@ export class ChaptersService {
       select: {
         id: true,
         story_id: true,
+        title: true,
+        content_txt_url: true,
         stories: { select: { story_type: true } },
       },
     });
@@ -240,6 +287,10 @@ export class ChaptersService {
       data.is_hidden = updateChapterDto.isHidden;
     }
 
+    // Nội dung mới → đẩy lên cloud thành file TXT mới; DB chỉ đổi URL
+    let uploadedTxtUrl: string | null = null;
+    let nextContent = '';
+
     if (updateChapterDto.content !== undefined) {
       const content = updateChapterDto.content.trim();
 
@@ -247,7 +298,19 @@ export class ChaptersService {
         throw new BadRequestException('Truyện chữ cần nội dung (content)');
       }
 
-      data.content = content;
+      nextContent = content;
+
+      if (chapter.stories.story_type === 'Novel') {
+        const file = await this.uploads.uploadChapterTxt(
+          buildChapterTxt(
+            updateChapterDto.title ?? chapter.title ?? '',
+            content,
+          ),
+        );
+
+        uploadedTxtUrl = file.url;
+        data.content_txt_url = file.url;
+      }
     }
 
     if (updateChapterDto.pages !== undefined) {
@@ -263,20 +326,45 @@ export class ChaptersService {
       data.pages = updateChapterDto.pages;
     }
 
-    const updated = await this.prisma.chapters.update({
-      where: { id },
-      data,
-      select: CHAPTER_DETAIL_SELECT,
-    });
+    let updated: ChapterDetailPayload;
 
-    return this.toChapterDetailResponse(updated);
+    try {
+      updated = await this.prisma.chapters.update({
+        where: { id },
+        data,
+        select: CHAPTER_DETAIL_SELECT,
+      });
+    } catch (error) {
+      if (uploadedTxtUrl) {
+        await Promise.allSettled([
+          this.uploads.deleteImageByUrl(uploadedTxtUrl),
+        ]);
+      }
+
+      throw error;
+    }
+
+    // Lưu xong mới xoá bản TXT cũ trên cloud (lỗi dọn dẹp không chặn cập nhật)
+    if (uploadedTxtUrl && chapter.content_txt_url && chapter.content_txt_url !== uploadedTxtUrl) {
+      this.uploads.forgetChapterTxt(chapter.content_txt_url);
+
+      await this.uploads
+        .deleteImageByUrl(chapter.content_txt_url)
+        .catch((error: Error) =>
+          this.logger.warn(
+            `Không xoá được TXT cũ của chương ${id}: ${error.message}`,
+          ),
+        );
+    }
+
+    return this.toChapterDetailResponse(updated, nextContent);
   }
 
   // Admin xóa chương
   async delete(id: string) {
     const chapter = await this.prisma.chapters.findUnique({
       where: { id },
-      select: { ...CHAPTER_SELECT, pages: true },
+      select: { ...CHAPTER_SELECT, pages: true, content_txt_url: true },
     });
 
     if (!chapter) {
@@ -288,12 +376,16 @@ export class ChaptersService {
       await this.syncStoryStats(tx, chapter.story_id);
     });
 
-    // DB đã xoá xong thì dọn ảnh trang trên R2 (lỗi từng ảnh không chặn xoá chương)
-    const pages = this.toPages(chapter.pages);
+    // DB đã xoá xong thì dọn ảnh trang + bản TXT của chương trên R2
+    // (lỗi từng file không chặn việc xoá chương)
+    const files = [
+      ...(chapter.content_txt_url ? [chapter.content_txt_url] : []),
+      ...this.toPages(chapter.pages),
+    ];
 
-    if (pages.length) {
+    if (files.length) {
       await Promise.allSettled(
-        pages.map((url) => this.uploads.deleteImageByUrl(url)),
+        files.map((url) => this.uploads.deleteImageByUrl(url)),
       );
     }
 
@@ -380,11 +472,14 @@ export class ChaptersService {
 
   private toChapterDetailResponse(
     chapter: ChapterDetailPayload,
+    // Nội dung lấy từ file TXT trên cloud, không phải từ database
+    content: string,
     totalViews?: number,
   ) {
     return {
       ...this.toChapterResponse(chapter),
-      content: chapter.content,
+      content,
+      contentTxtUrl: chapter.content_txt_url,
       pages: this.toPages(chapter.pages),
       story: {
         id: chapter.stories.id,

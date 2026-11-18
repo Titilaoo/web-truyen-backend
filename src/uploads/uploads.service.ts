@@ -1,6 +1,13 @@
-import { BadRequestException, Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadGatewayException,
+  BadRequestException,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import {
   DeleteObjectCommand,
+  GetObjectCommand,
   PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
@@ -14,6 +21,21 @@ export type UploadKind = 'cover' | 'page';
 export const MAX_IMAGE_SIZE = 8 * 1024 * 1024; // 8MB / ảnh
 export const MAX_BATCH_FILES = 20;
 export const UPLOAD_KINDS: UploadKind[] = ['cover', 'page'];
+
+// Bản TXT của chương truyện chữ (nhập hàng loạt) được lưu trong thư mục chapters/
+export const MAX_CHAPTER_TXT_SIZE = 2 * 1024 * 1024; // 2MB / chương
+
+// Nội dung chương truyện chữ chỉ tồn tại dưới dạng TXT trên R2;
+// database chỉ giữ URL nên upload thất bại là chặn luôn việc tạo chương
+export interface UploadedChapterTxt {
+  url: string;
+  key: string;
+  size: number;
+}
+
+// Cache nội dung chương vừa đọc: truyện chữ hay được đọc lại liên tục
+const CHAPTER_TXT_CACHE_TTL_MS = 10 * 60 * 1000;
+const CHAPTER_TXT_CACHE_MAX = 200;
 
 const EXTENSION_BY_TYPE: Record<AllowedImageType, string> = {
   'image/jpeg': 'jpg',
@@ -70,6 +92,10 @@ export class UploadsService {
   private readonly bucket: string;
   private readonly publicUrl: string;
   private readonly endpoint: string;
+  private readonly txtCache = new Map<
+    string,
+    { text: string; expiresAt: number }
+  >();
 
   constructor() {
     const accountId = process.env.R2_ACCOUNT_ID?.trim() ?? '';
@@ -116,12 +142,15 @@ export class UploadsService {
 
   // Tạo object key theo cấu trúc covers|pages / năm / tháng / uuid.ext
   private buildKey(kind: UploadKind, contentType: AllowedImageType): string {
+    return this.buildFolderKey(kind === 'cover' ? 'covers' : 'pages', EXTENSION_BY_TYPE[contentType]);
+  }
+
+  private buildFolderKey(folder: 'covers' | 'pages' | 'chapters', extension: string): string {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
-    const folder = kind === 'cover' ? 'covers' : 'pages';
 
-    return `${folder}/${year}/${month}/${randomUUID()}.${EXTENSION_BY_TYPE[contentType]}`;
+    return `${folder}/${year}/${month}/${randomUUID()}.${extension}`;
   }
 
   private buildPublicUrl(key: string): string {
@@ -232,8 +261,8 @@ export class UploadsService {
 
     const key = decodeURIComponent(value.slice(matched.length + 1).split('?')[0]);
 
-    // Chặn xoá ngoài 2 thư mục upload (và chặn path traversal)
-    if (!/^(covers|pages)\/\d{4}\/\d{2}\/[A-Za-z0-9-]+\.(jpg|png|webp)$/.test(key)) {
+    // Chặn xoá ngoài các thư mục upload (và chặn path traversal)
+    if (!/^(covers|pages|chapters)\/\d{4}\/\d{2}\/[A-Za-z0-9-]+\.(jpg|png|webp|txt)$/.test(key)) {
       throw new BadRequestException('Đường dẫn ảnh không hợp lệ để xoá');
     }
 
@@ -262,6 +291,106 @@ export class UploadsService {
     }
 
     return { key, deleted: true };
+  }
+
+  // Lưu bản TXT của một chương truyện chữ lên R2 (chapters/năm/tháng/uuid.txt)
+  async uploadChapterTxt(content: string): Promise<UploadedChapterTxt> {
+    const body = Buffer.from(content, 'utf8');
+    const size = body.byteLength;
+
+    if (size === 0) {
+      throw new BadRequestException('Nội dung chương rỗng, không thể tạo file TXT');
+    }
+
+    if (size > MAX_CHAPTER_TXT_SIZE) {
+      throw new BadRequestException(
+        `Chương vượt quá ${MAX_CHAPTER_TXT_SIZE / (1024 * 1024)}MB, hãy chia nhỏ chương`,
+      );
+    }
+
+    // Nội dung chương không lưu vào DB nên chưa cấu hình R2 là không thể đăng chương
+    if (!this.client) {
+      throw new ServiceUnavailableException(
+        'Chưa cấu hình Cloudflare R2 trên máy chủ: nội dung chương chỉ lưu trên cloud nên không thể đăng chương lúc này',
+      );
+    }
+
+    const key = this.buildFolderKey('chapters', 'txt');
+
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.bucket,
+          Key: key,
+          Body: body,
+          ContentType: 'text/plain; charset=utf-8',
+          CacheControl: 'public, max-age=31536000, immutable',
+        }),
+      );
+    } catch (error) {
+      this.logger.error(`Tải TXT chương lên R2 thất bại: ${(error as Error).message}`);
+      throw new ServiceUnavailableException(
+        'Không tải được file TXT lên Cloudflare R2, vui lòng thử lại',
+      );
+    }
+
+    return { url: this.buildPublicUrl(key), key, size };
+  }
+
+  // Đọc lại nội dung chương từ R2 (có cache RAM) — DB chỉ giữ URL của file TXT
+  async fetchChapterTxt(url: string): Promise<string> {
+    const cached = this.txtCache.get(url);
+
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.text;
+    }
+
+    if (!this.client) {
+      throw new ServiceUnavailableException(
+        'Chưa cấu hình Cloudflare R2 trên máy chủ, không đọc được nội dung chương',
+      );
+    }
+
+    const key = this.resolveObjectKey(url);
+
+    try {
+      const result = await this.client.send(
+        new GetObjectCommand({ Bucket: this.bucket, Key: key }),
+      );
+
+      const text = (await result.Body?.transformToString('utf-8')) ?? '';
+      this.cacheChapterTxt(url, text);
+
+      return text;
+    } catch (error) {
+      this.logger.error(
+        `Đọc TXT chương trên R2 thất bại (${key}): ${(error as Error).message}`,
+      );
+      throw new BadGatewayException(
+        'Không đọc được nội dung chương từ Cloudflare R2, vui lòng thử lại',
+      );
+    }
+  }
+
+  // Cache nhỏ dạng FIFO: đủ giữ các chương đang được đọc, không phình RAM
+  private cacheChapterTxt(url: string, text: string) {
+    if (this.txtCache.size >= CHAPTER_TXT_CACHE_MAX) {
+      const oldest = this.txtCache.keys().next().value;
+
+      if (oldest) {
+        this.txtCache.delete(oldest);
+      }
+    }
+
+    this.txtCache.set(url, {
+      text,
+      expiresAt: Date.now() + CHAPTER_TXT_CACHE_TTL_MS,
+    });
+  }
+
+  // Nội dung chương vừa đổi: bỏ cache của file cũ để không trả bản cũ
+  forgetChapterTxt(url: string) {
+    this.txtCache.delete(url);
   }
 
   async uploadImages(

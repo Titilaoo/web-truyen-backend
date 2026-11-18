@@ -340,10 +340,10 @@ export class StoriesService {
   async delete(id: string) {
     await this.ensureExists(id);
 
-    // Lấy ảnh trang của toàn bộ chương trước khi cascade xoá mất
+    // Lấy ảnh trang + bản TXT của toàn bộ chương trước khi cascade xoá mất
     const chapters = await this.prisma.chapters.findMany({
       where: { story_id: id },
-      select: { pages: true },
+      select: { pages: true, content_txt_url: true },
     });
 
     const story = await this.prisma.stories.delete({
@@ -351,10 +351,14 @@ export class StoriesService {
       select: STORY_SELECT,
     });
 
-    // DB đã xoá xong thì dọn ảnh trang trên R2 (lỗi từng ảnh không chặn xoá truyện)
-    await this.deletePageImages(
-      chapters.flatMap((chapter) => this.toPages(chapter.pages)),
-    );
+    // DB đã xoá xong thì dọn ảnh trang + TXT chương trên R2
+    // (lỗi từng file không chặn xoá truyện)
+    await this.deletePageImages([
+      ...chapters.flatMap((chapter) => this.toPages(chapter.pages)),
+      ...chapters.flatMap((chapter) =>
+        chapter.content_txt_url ? [chapter.content_txt_url] : [],
+      ),
+    ]);
 
     return this.toStoryResponse(story);
   }

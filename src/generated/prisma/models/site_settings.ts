@@ -27,18 +27,21 @@ export type AggregateSite_settings = {
 export type Site_settingsMinAggregateOutputType = {
   id: string | null
   facebook_page_url: string | null
+  banner_image_url: string | null
   updated_at: Date | null
 }
 
 export type Site_settingsMaxAggregateOutputType = {
   id: string | null
   facebook_page_url: string | null
+  banner_image_url: string | null
   updated_at: Date | null
 }
 
 export type Site_settingsCountAggregateOutputType = {
   id: number
   facebook_page_url: number
+  banner_image_url: number
   updated_at: number
   _all: number
 }
@@ -47,18 +50,21 @@ export type Site_settingsCountAggregateOutputType = {
 export type Site_settingsMinAggregateInputType = {
   id?: true
   facebook_page_url?: true
+  banner_image_url?: true
   updated_at?: true
 }
 
 export type Site_settingsMaxAggregateInputType = {
   id?: true
   facebook_page_url?: true
+  banner_image_url?: true
   updated_at?: true
 }
 
 export type Site_settingsCountAggregateInputType = {
   id?: true
   facebook_page_url?: true
+  banner_image_url?: true
   updated_at?: true
   _all?: true
 }
@@ -138,6 +144,7 @@ export type site_settingsGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 export type Site_settingsGroupByOutputType = {
   id: string
   facebook_page_url: string | null
+  banner_image_url: string | null
   updated_at: Date
   _count: Site_settingsCountAggregateOutputType | null
   _min: Site_settingsMinAggregateOutputType | null
@@ -165,12 +172,14 @@ export type site_settingsWhereInput = {
   NOT?: Prisma.site_settingsWhereInput | Prisma.site_settingsWhereInput[]
   id?: Prisma.StringFilter<"site_settings"> | string
   facebook_page_url?: Prisma.StringNullableFilter<"site_settings"> | string | null
+  banner_image_url?: Prisma.StringNullableFilter<"site_settings"> | string | null
   updated_at?: Prisma.DateTimeFilter<"site_settings"> | Date | string
 }
 
 export type site_settingsOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   facebook_page_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  banner_image_url?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   _relevance?: Prisma.site_settingsOrderByRelevanceInput
 }
@@ -181,12 +190,14 @@ export type site_settingsWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.site_settingsWhereInput[]
   NOT?: Prisma.site_settingsWhereInput | Prisma.site_settingsWhereInput[]
   facebook_page_url?: Prisma.StringNullableFilter<"site_settings"> | string | null
+  banner_image_url?: Prisma.StringNullableFilter<"site_settings"> | string | null
   updated_at?: Prisma.DateTimeFilter<"site_settings"> | Date | string
 }, "id">
 
 export type site_settingsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   facebook_page_url?: Prisma.SortOrderInput | Prisma.SortOrder
+  banner_image_url?: Prisma.SortOrderInput | Prisma.SortOrder
   updated_at?: Prisma.SortOrder
   _count?: Prisma.site_settingsCountOrderByAggregateInput
   _max?: Prisma.site_settingsMaxOrderByAggregateInput
@@ -199,48 +210,56 @@ export type site_settingsScalarWhereWithAggregatesInput = {
   NOT?: Prisma.site_settingsScalarWhereWithAggregatesInput | Prisma.site_settingsScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"site_settings"> | string
   facebook_page_url?: Prisma.StringNullableWithAggregatesFilter<"site_settings"> | string | null
+  banner_image_url?: Prisma.StringNullableWithAggregatesFilter<"site_settings"> | string | null
   updated_at?: Prisma.DateTimeWithAggregatesFilter<"site_settings"> | Date | string
 }
 
 export type site_settingsCreateInput = {
   id?: string
   facebook_page_url?: string | null
+  banner_image_url?: string | null
   updated_at?: Date | string
 }
 
 export type site_settingsUncheckedCreateInput = {
   id?: string
   facebook_page_url?: string | null
+  banner_image_url?: string | null
   updated_at?: Date | string
 }
 
 export type site_settingsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   facebook_page_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banner_image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type site_settingsUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   facebook_page_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banner_image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type site_settingsCreateManyInput = {
   id?: string
   facebook_page_url?: string | null
+  banner_image_url?: string | null
   updated_at?: Date | string
 }
 
 export type site_settingsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   facebook_page_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banner_image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type site_settingsUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   facebook_page_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  banner_image_url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updated_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -253,18 +272,21 @@ export type site_settingsOrderByRelevanceInput = {
 export type site_settingsCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   facebook_page_url?: Prisma.SortOrder
+  banner_image_url?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
 
 export type site_settingsMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   facebook_page_url?: Prisma.SortOrder
+  banner_image_url?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
 
 export type site_settingsMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   facebook_page_url?: Prisma.SortOrder
+  banner_image_url?: Prisma.SortOrder
   updated_at?: Prisma.SortOrder
 }
 
@@ -273,6 +295,7 @@ export type site_settingsMinOrderByAggregateInput = {
 export type site_settingsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   facebook_page_url?: boolean
+  banner_image_url?: boolean
   updated_at?: boolean
 }, ExtArgs["result"]["site_settings"]>
 
@@ -281,10 +304,11 @@ export type site_settingsSelect<ExtArgs extends runtime.Types.Extensions.Interna
 export type site_settingsSelectScalar = {
   id?: boolean
   facebook_page_url?: boolean
+  banner_image_url?: boolean
   updated_at?: boolean
 }
 
-export type site_settingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "facebook_page_url" | "updated_at", ExtArgs["result"]["site_settings"]>
+export type site_settingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "facebook_page_url" | "banner_image_url" | "updated_at", ExtArgs["result"]["site_settings"]>
 
 export type $site_settingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "site_settings"
@@ -292,6 +316,7 @@ export type $site_settingsPayload<ExtArgs extends runtime.Types.Extensions.Inter
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     facebook_page_url: string | null
+    banner_image_url: string | null
     updated_at: Date
   }, ExtArgs["result"]["site_settings"]>
   composites: {}
@@ -664,6 +689,7 @@ export interface Prisma__site_settingsClient<T, Null = never, ExtArgs extends ru
 export interface site_settingsFieldRefs {
   readonly id: Prisma.FieldRef<"site_settings", 'String'>
   readonly facebook_page_url: Prisma.FieldRef<"site_settings", 'String'>
+  readonly banner_image_url: Prisma.FieldRef<"site_settings", 'String'>
   readonly updated_at: Prisma.FieldRef<"site_settings", 'DateTime'>
 }
     

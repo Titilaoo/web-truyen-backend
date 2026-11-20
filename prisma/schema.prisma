@@ -318,6 +318,8 @@ model user_status {
 model site_settings {
   id                String   @id @default("main") @db.VarChar(50)
   facebook_page_url String?  @db.VarChar(500)
+  // Ảnh banner trang chủ do admin đặt: URL trên R2 hoặc đường dẫn trong /public
+  banner_image_url  String?  @db.VarChar(1000)
   updated_at        DateTime @default(now()) @updatedAt @db.DateTime(0)
 }
 

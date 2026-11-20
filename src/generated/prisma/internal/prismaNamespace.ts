@@ -1646,6 +1646,7 @@ export type User_statusScalarFieldEnum = (typeof User_statusScalarFieldEnum)[key
 export const Site_settingsScalarFieldEnum = {
   id: 'id',
   facebook_page_url: 'facebook_page_url',
+  banner_image_url: 'banner_image_url',
   updated_at: 'updated_at'
 } as const
 
@@ -1831,7 +1832,8 @@ export type user_statusOrderByRelevanceFieldEnum = (typeof user_statusOrderByRel
 
 export const site_settingsOrderByRelevanceFieldEnum = {
   id: 'id',
-  facebook_page_url: 'facebook_page_url'
+  facebook_page_url: 'facebook_page_url',
+  banner_image_url: 'banner_image_url'
 } as const
 
 export type site_settingsOrderByRelevanceFieldEnum = (typeof site_settingsOrderByRelevanceFieldEnum)[keyof typeof site_settingsOrderByRelevanceFieldEnum]

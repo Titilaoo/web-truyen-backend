@@ -12,31 +12,52 @@ export class SettingsService {
   async getPublicSettings() {
     const settings = await this.prisma.site_settings.findUnique({
       where: { id: SETTINGS_ID },
-      select: { facebook_page_url: true },
+      select: { facebook_page_url: true, banner_image_url: true },
     });
 
     return {
       facebookPageUrl: settings?.facebook_page_url ?? null,
+      bannerImageUrl: settings?.banner_image_url ?? null,
     };
   }
 
   async update(updateSiteSettingsDto: UpdateSiteSettingsDto) {
-    const facebookPageUrl = this.normalizeFacebookPageUrl(
-      updateSiteSettingsDto.facebookPageUrl,
-    );
+    // Trường nào không gửi lên thì giữ nguyên giá trị đang lưu
+    const facebookPageUrl =
+      updateSiteSettingsDto.facebookPageUrl === undefined
+        ? undefined
+        : this.normalizeFacebookPageUrl(updateSiteSettingsDto.facebookPageUrl);
+    const bannerImageUrl =
+      updateSiteSettingsDto.bannerImageUrl === undefined
+        ? undefined
+        : this.normalizeBannerImageUrl(updateSiteSettingsDto.bannerImageUrl);
+
+    const current = await this.prisma.site_settings.findUnique({
+      where: { id: SETTINGS_ID },
+      select: { facebook_page_url: true, banner_image_url: true },
+    });
+
+    const next = {
+      facebook_page_url:
+        facebookPageUrl === undefined
+          ? (current?.facebook_page_url ?? null)
+          : facebookPageUrl,
+      banner_image_url:
+        bannerImageUrl === undefined
+          ? (current?.banner_image_url ?? null)
+          : bannerImageUrl,
+    };
 
     await this.prisma.site_settings.upsert({
       where: { id: SETTINGS_ID },
-      create: {
-        id: SETTINGS_ID,
-        facebook_page_url: facebookPageUrl,
-      },
-      update: {
-        facebook_page_url: facebookPageUrl,
-      },
+      create: { id: SETTINGS_ID, ...next },
+      update: next,
     });
 
-    return { facebookPageUrl };
+    return {
+      facebookPageUrl: next.facebook_page_url,
+      bannerImageUrl: next.banner_image_url,
+    };
   }
 
   // Chấp nhận cả URL không có protocol, nhưng chỉ cho phép domain Facebook.
@@ -73,6 +94,36 @@ export class SettingsService {
     }
 
     url.hash = '';
+    return url.toString();
+  }
+
+  // Ảnh banner: nhận URL tuyệt đối http(s) hoặc đường dẫn nội bộ trong thư mục public.
+  private normalizeBannerImageUrl(value?: string | null): string | null {
+    const raw = value?.trim();
+    if (!raw) return null;
+
+    // Ảnh đặt sẵn trong /public của web, ví dụ /b2.png
+    if (raw.startsWith('/')) {
+      if (raw.startsWith('//')) {
+        throw new BadRequestException('Đường dẫn ảnh banner không hợp lệ');
+      }
+
+      return raw;
+    }
+
+    let url: URL;
+    try {
+      url = new URL(raw);
+    } catch {
+      throw new BadRequestException(
+        'URL ảnh banner không hợp lệ (cần link http/https hoặc đường dẫn bắt đầu bằng /)',
+      );
+    }
+
+    if (!['http:', 'https:'].includes(url.protocol)) {
+      throw new BadRequestException('URL ảnh banner phải dùng http hoặc https');
+    }
+
     return url.toString();
   }
 }

@@ -198,7 +198,7 @@ export class ReportsService {
         label: `Chương ${chapter.number}${
           chapter.title ? `: ${chapter.title}` : ''
         } · ${chapter.stories.title}`,
-        href: `/chapter/${chapter.id}`,
+        href: `/chapter/${chapter.stories.slug}/chapter-${chapter.number}`,
       };
     }
 
@@ -225,7 +225,7 @@ export class ReportsService {
     return {
       label: `Bình luận của ${comment.users.userName}: ${preview}`,
       href: comment.chapters
-        ? `/chapter/${comment.chapters.id}`
+        ? `/chapter/${comment.stories.slug}/chapter-${comment.chapters.number}`
         : `/story/${comment.stories.slug}`,
     };
   }

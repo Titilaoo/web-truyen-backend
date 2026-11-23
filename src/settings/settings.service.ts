@@ -1,13 +1,19 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 
 import { PrismaService } from '../prisma/prisma.service';
+import { UploadsService } from '../uploads/uploads.service';
 import { UpdateSiteSettingsDto } from './dto/update-site-settings.dto';
 
 const SETTINGS_ID = 'main';
 
 @Injectable()
 export class SettingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(SettingsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly uploads: UploadsService,
+  ) {}
 
   async getPublicSettings() {
     const settings = await this.prisma.site_settings.findUnique({
@@ -54,10 +60,31 @@ export class SettingsService {
       update: next,
     });
 
+    // Banner cũ bị thay: xoá file trên R2 để không để lại ảnh thừa
+    const previousBanner = current?.banner_image_url ?? null;
+    if (
+      previousBanner &&
+      previousBanner !== next.banner_image_url &&
+      /^https?:\/\//i.test(previousBanner)
+    ) {
+      await this.deleteOldBanner(previousBanner);
+    }
+
     return {
       facebookPageUrl: next.facebook_page_url,
       bannerImageUrl: next.banner_image_url,
     };
+  }
+
+  // Xoá banner cũ là việc dọn dẹp: lỗi xoá không được làm hỏng thao tác lưu cài đặt
+  private async deleteOldBanner(url: string) {
+    try {
+      await this.uploads.deleteImageByUrl(url);
+    } catch (error) {
+      this.logger.warn(
+        `Không xoá được banner cũ trên R2 (${url}): ${(error as Error).message}`,
+      );
+    }
   }
 
   // Chấp nhận cả URL không có protocol, nhưng chỉ cho phép domain Facebook.

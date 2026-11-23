@@ -132,6 +132,31 @@ export class ChaptersService {
       throw new NotFoundException('Không tìm thấy chương');
     }
 
+    return this.buildChapterDetail(chapter);
+  }
+
+  // URL đọc chương dạng /chapter/<slug truyện>/chapter-<số chương>:
+  // số chương chỉ là duy nhất trong một truyện nên cần cả slug truyện
+  async findByStorySlugAndNumber(slug: string, rawNumber: string) {
+    const number = Number(rawNumber);
+
+    if (!Number.isInteger(number) || number < 1) {
+      throw new BadRequestException('Số chương không hợp lệ');
+    }
+
+    const chapter = await this.prisma.chapters.findFirst({
+      where: { number, stories: { slug } },
+      select: CHAPTER_DETAIL_SELECT,
+    });
+
+    if (!chapter) {
+      throw new NotFoundException('Không tìm thấy chương');
+    }
+
+    return this.buildChapterDetail(chapter);
+  }
+
+  private async buildChapterDetail(chapter: ChapterDetailPayload) {
     const [content, totalViews] = await Promise.all([
       this.readChapterContent(chapter),
       this.storiesService.incrementViewsById(chapter.stories.id),

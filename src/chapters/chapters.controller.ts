@@ -33,6 +33,15 @@ export class ChaptersController {
     return this.chaptersService.findAllByStory(storyId, query);
   }
 
+  // URL thân thiện: /chapter/<slug truyện>/chapter-<số chương>
+  @Get('stories/:slug/chapters/:number')
+  findOneByStorySlugAndNumber(
+    @Param('slug') slug: string,
+    @Param('number') number: string,
+  ) {
+    return this.chaptersService.findByStorySlugAndNumber(slug, number);
+  }
+
   // Admin xem các chương vừa đăng/cập nhật cho dashboard
   @Get('chapters/recent')
   @UseGuards(JwtAuthGuard, RolesGuard)

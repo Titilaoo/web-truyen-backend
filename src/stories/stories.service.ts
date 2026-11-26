@@ -53,26 +53,25 @@ const STORY_LIST_SELECT = {
   },
 } as const;
 
-const STORY_DETAIL_SELECT = {
-  ...STORY_SELECT,
-  chapters: {
-    select: {
-      id: true,
-      number: true,
-      title: true,
-      created_at: true,
-      is_hidden: true,
-    },
-    orderBy: { number: 'asc' },
-  },
+// Mục lục trả theo từng trang: không kéo toàn bộ chương của truyện dài
+const CHAPTER_SUMMARY_SELECT = {
+  id: true,
+  number: true,
+  title: true,
+  created_at: true,
+  is_hidden: true,
+} as const;
+
+const LATEST_CHAPTER_SELECT = {
+  id: true,
+  number: true,
+  title: true,
+  created_at: true,
 } as const;
 
 type StoryPayload = Prisma.storiesGetPayload<{ select: typeof STORY_SELECT }>;
 type StoryListPayload = Prisma.storiesGetPayload<{
   select: typeof STORY_LIST_SELECT;
-}>;
-type StoryDetailPayload = Prisma.storiesGetPayload<{
-  select: typeof STORY_DETAIL_SELECT;
 }>;
 type StoryChapterSummary = StoryListPayload['chapters'][number];
 
@@ -121,19 +120,74 @@ export class StoriesService {
     };
   }
 
-  // Chi tiết truyện theo slug, kèm danh sách chương rút gọn
+  // Chi tiết truyện theo slug, kèm một trang danh sách chương rút gọn.
+  // Truyện dài không còn trả toàn bộ mục lục trong một response.
   // includeHidden = true dành cho khu quản trị (thấy cả chương đang ẩn)
-  async findOneBySlug(slug: string, includeHidden = false) {
+  async findOneBySlug(
+    slug: string,
+    options: {
+      includeHidden?: boolean;
+      chaptersPage?: number;
+      chaptersLimit?: number;
+      chaptersOrder?: 'asc' | 'desc';
+    } = {},
+  ) {
     const story = await this.prisma.stories.findUnique({
       where: { slug },
-      select: STORY_DETAIL_SELECT,
+      select: STORY_SELECT,
     });
 
     if (!story) {
       throw new NotFoundException('Không tìm thấy truyện');
     }
 
-    return this.toStoryDetailResponse(story, includeHidden);
+    const includeHidden = options.includeHidden ?? false;
+    const page = Math.max(1, Math.floor(options.chaptersPage ?? 1));
+    const limit = Math.min(
+      Math.max(1, Math.floor(options.chaptersLimit ?? 50)),
+      200,
+    );
+    const where: Prisma.chaptersWhereInput = {
+      story_id: story.id,
+      ...(includeHidden ? {} : { is_hidden: false }),
+    };
+
+    const [chapters, total, latestChapters] = await Promise.all([
+      this.prisma.chapters.findMany({
+        where,
+        orderBy: {
+          number: options.chaptersOrder === 'desc' ? 'desc' : 'asc',
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+        select: CHAPTER_SUMMARY_SELECT,
+      }),
+      this.prisma.chapters.count({ where }),
+      // Chương mới nhất phải đúng cả khi trang mục lục đang xem không phải trang cuối
+      this.prisma.chapters.findMany({
+        where,
+        orderBy: { number: 'desc' },
+        take: 2,
+        select: LATEST_CHAPTER_SELECT,
+      }),
+    ]);
+
+    return {
+      ...this.toStoryResponse(story, latestChapters),
+      chapters: chapters.map((chapter) => ({
+        id: chapter.id,
+        number: chapter.number,
+        title: chapter.title,
+        createdAt: chapter.created_at,
+        isHidden: chapter.is_hidden,
+      })),
+      chaptersMeta: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
   }
 
   // Admin tạo truyện
@@ -561,28 +615,4 @@ export class StoriesService {
     };
   }
 
-  private toStoryDetailResponse(
-    story: StoryDetailPayload,
-    includeHidden = false,
-  ) {
-    // Truyện công khai không trả về chương đang ẩn
-    const chapters = includeHidden
-      ? story.chapters
-      : story.chapters.filter((chapter) => !chapter.is_hidden);
-
-    const latestChapters = [...chapters]
-      .sort((a, b) => b.number - a.number)
-      .slice(0, 2);
-
-    return {
-      ...this.toStoryResponse(story, latestChapters),
-      chapters: chapters.map((chapter) => ({
-        id: chapter.id,
-        number: chapter.number,
-        title: chapter.title,
-        createdAt: chapter.created_at,
-        isHidden: chapter.is_hidden,
-      })),
-    };
-  }
 }

@@ -16,6 +16,7 @@ import { StoriesService } from './stories.service';
 import { CreateStoryDto } from './dto/create-story.dto';
 import { UpdateStoryDto } from './dto/update-story.dto';
 import { QueryStoriesDto } from './dto/query-stories.dto';
+import { QueryStoryDetailDto } from './dto/query-story-detail.dto';
 
 import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
@@ -31,17 +32,12 @@ export class StoriesController {
     return this.storiesService.findAll(query);
   }
 
-  // Ai cũng xem được chi tiết truyện theo slug
+  // Ai cũng xem được chi tiết truyện theo slug.
+  // Mục lục trả theo trang: ?chaptersPage=1&chaptersLimit=50&chaptersOrder=asc
   // Khu quản trị truyền ?includeHidden=true để thấy cả chương đang ẩn
   @Get(':slug')
-  findOne(
-    @Param('slug') slug: string,
-    @Query('includeHidden') includeHidden?: string,
-  ) {
-    return this.storiesService.findOneBySlug(
-      slug,
-      includeHidden === 'true' || includeHidden === '1',
-    );
+  findOne(@Param('slug') slug: string, @Query() query: QueryStoryDetailDto) {
+    return this.storiesService.findOneBySlug(slug, query);
   }
 
   // Công khai: tăng lượt xem khi người đọc mở truyện

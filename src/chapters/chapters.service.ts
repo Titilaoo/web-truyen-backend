@@ -83,8 +83,11 @@ export class ChaptersService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
 
-    // Danh sách công khai không trả về chương đang ẩn
-    const where = { story_id: storyId, is_hidden: false };
+    // Danh sách công khai không trả về chương đang ẩn; admin có thể yêu cầu lấy hết
+    const where = {
+      story_id: storyId,
+      ...(query.includeHidden ? {} : { is_hidden: false }),
+    };
 
     const [chapters, total] = await Promise.all([
       this.prisma.chapters.findMany({

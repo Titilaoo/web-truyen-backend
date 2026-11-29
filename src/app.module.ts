@@ -16,6 +16,7 @@ import { ReportsModule } from './reports/reports.module';
 import { SettingsModule } from './settings/settings.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { ImportsModule } from './imports/imports.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { ImportsModule } from './imports/imports.module';
     SettingsModule,
     UploadsModule,
     ImportsModule,
+    AnalyticsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

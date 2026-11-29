@@ -7,7 +7,7 @@ Tài liệu mô tả dự án full-stack gồm **Next.js frontend** và **NestJS
 - API prefix: `/api`, backend port `4000`
 - Frontend dev: `http://localhost:3000`
 
-> Cập nhật gần đây: bổ sung nhóm **Reports**, thông báo chương mới cho người lưu truyện, panel thông báo nổi dưới nút chuông, và quy tắc xoá chương không làm đổi `last_updated` của truyện.
+> Cập nhật gần đây: bổ sung nhóm **Reports**, thông báo chương mới cho người lưu truyện, panel thông báo nổi dưới nút chuông, quy tắc xoá chương không làm đổi `last_updated` của truyện, và luồng **quên / đặt lại mật khẩu** qua email Resend.
 
 ---
 
@@ -64,7 +64,7 @@ web-truyen-backend/
 ├─ src/
 │  ├─ main.ts
 │  ├─ app.module.ts
-│  ├─ auth/           đăng ký, đăng nhập, refresh, logout, JWT
+│  ├─ auth/           đăng ký, đăng nhập, refresh, logout, quên / đặt lại mật khẩu, JWT
 │  ├─ user/           quản lý người dùng, hồ sơ, mật khẩu
 │  ├─ stories/        truyện, lọc, thể loại, lượt xem
 │  ├─ chapters/       chương, đọc chương, thông báo chương mới
@@ -75,6 +75,7 @@ web-truyen-backend/
 │  ├─ notifications/  thông báo, chưa đọc, broadcast
 │  ├─ genres/         thể loại
 │  ├─ reports/        báo cáo chương / bình luận
+│  ├─ mail/           gửi email giao dịch qua Resend
 │  ├─ common/         guard, filter, interceptor, DTO dùng chung
 │  ├─ prisma/         kết nối DB
 │  └─ generated/      Prisma client được sinh tự động
@@ -95,6 +96,7 @@ web-truyen/
 │  │  ├─ profile/                     hồ sơ, tủ sách, lịch sử
 │  │  ├─ notifications/               danh sách thông báo đầy đủ
 │  │  ├─ login/ register/ about/
+│  │  ├─ forgot-password/ reset-password/   quên & đặt lại mật khẩu
 │  │  └─ admin/
 │  │     ├─ login/
 │  │     ├─ dashboard/                quản trị tổng hợp
@@ -186,6 +188,7 @@ flowchart LR
     U3([Đăng xuất])
     U4([Xem / sửa hồ sơ])
     U5([Đổi mật khẩu])
+    U25([Quên mật khẩu / đặt lại mật khẩu])
   end
 
   subgraph CONTENT["Nội dung"]
@@ -220,6 +223,7 @@ flowchart LR
   end
 
   Guest --> U1
+  Guest --> U25
   Guest --> U2
   Guest --> U6
   Guest --> U7
@@ -258,6 +262,8 @@ Admin kế thừa quyền của Độc giả; Độc giả kế thừa quyền c
 |---|---|---|
 | App | `GET /api` | public |
 | Auth | `POST /api/auth/register`, `/login`, `/refresh`, `/logout` | public |
+| Auth | `POST /api/auth/forgot-password` | public |
+| Auth | `POST /api/auth/reset-password` | public (cần token trong email) |
 | Auth | `GET /api/auth/me` | đăng nhập |
 | Users | `GET /api/users?page&limit`, `GET /api/users/:id` | admin |
 | Users | `GET /api/users/roles`, `GET /api/users/statuses` | admin |
@@ -308,6 +314,7 @@ erDiagram
   user_roles ||--o{ users : "phân quyền"
   user_status ||--o{ users : "trạng thái"
   users ||--o{ refresh_tokens : "phiên đăng nhập"
+  users ||--o{ password_reset_tokens : "link đặt lại mật khẩu"
   users ||--o{ bookmarks : "lưu truyện"
   users ||--o{ ratings : "đánh giá"
   users ||--o{ history_reading : "lịch sử"
@@ -387,6 +394,13 @@ erDiagram
     string chapter_id FK
     datetime last_read_at
   }
+  password_reset_tokens {
+    string id PK
+    string token_hash
+    int user_id FK
+    datetime expires_at
+    datetime used_at
+  }
   notifications {
     string id PK
     int user_id FK
@@ -459,6 +473,113 @@ sequenceDiagram
 - `JwtStrategy.validate` kiểm tra user tồn tại và `status == active`; tài khoản bị khoá nhận `401`.
 - Frontend lưu token trong `src/lib/session.ts`; axios tự gắn `Authorization: Bearer ...`.
 - Khi gặp `401`, axios dùng refresh token một lần, lưu token mới rồi retry request. Refresh thất bại sẽ xoá phiên và phát sự kiện logout.
+
+### 5.1 Luồng quên mật khẩu / đặt lại mật khẩu
+
+Người dùng quên mật khẩu không cần đăng nhập: backend tạo token dùng một lần, gửi link qua email Resend, frontend mở trang `/reset-password?token=...` để đặt mật khẩu mới.
+
+#### Bước 1 — Yêu cầu link đặt lại
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as Người dùng
+  participant FP as Trang /forgot-password
+  participant AC as AuthController
+  participant AS as AuthService
+  participant MS as MailService
+  participant R as Resend API
+  participant DB as MySQL
+
+  U->>FP: nhập email
+  FP->>AC: POST /api/auth/forgot-password { email }
+  AC->>AC: ValidationPipe ForgotPasswordDto (IsEmail, MaxLength 45)
+  AC->>AS: forgotPassword(dto)
+  AS->>DB: tìm users theo email + statuses.name
+  alt không có user hoặc status ≠ active
+    AS-->>U: 200 "Nếu email tồn tại, link đã được gửi"
+  else user hợp lệ và đang active
+    AS->>AS: token = randomBytes(32).hex
+    AS->>AS: token_hash = sha256(token)
+    AS->>DB: BEGIN TRANSACTION
+    AS->>DB: UPDATE password_reset_tokens SET used_at = now<br/>WHERE user_id = ? AND used_at IS NULL
+    AS->>DB: INSERT password_reset_tokens<br/>(token_hash, expires_at = now + 30 phút)
+    AS->>DB: COMMIT
+    AS->>AS: resetLink = FRONTEND_URL + /reset-password?token=...
+    AS->>MS: sendPasswordResetEmail(email, resetLink)
+    MS->>R: POST https://api.resend.com/emails
+    R-->>MS: 200 / lỗi
+    opt Resend lỗi
+      AS->>AS: ghi log lỗi, KHÔNG trả 500
+    end
+    AS-->>U: 200 cùng thông báo chung
+  end
+  FP-->>U: màn hình "Kiểm tra email của bạn"
+```
+
+Điểm quan trọng:
+
+- **Chống dò email**: mọi trường hợp (email không tồn tại, tài khoản bị khoá, gửi mail lỗi) đều trả cùng một thông báo `200`. Lỗi gửi mail chỉ được ghi log.
+- **Chỉ một link còn hiệu lực**: mỗi lần yêu cầu mới, toàn bộ token chưa dùng của user bị đánh dấu `used_at` trước khi tạo token mới.
+- **Không lưu token thô**: DB chỉ giữ `sha256(token)`, link thật chỉ tồn tại trong email.
+- **Hạn dùng 30 phút** (`PASSWORD_RESET_TTL_MS`); token hết hạn không gia hạn được.
+
+#### Bước 2 — Đặt mật khẩu mới
+
+```mermaid
+sequenceDiagram
+  autonumber
+  actor U as Người dùng
+  participant RP as Trang /reset-password
+  participant AC as AuthController
+  participant AS as AuthService
+  participant DB as MySQL
+
+  U->>RP: bấm link trong email
+  RP->>RP: đọc ?token= từ searchParams
+  alt thiếu token
+    RP-->>U: "Link không hợp lệ" + yêu cầu link mới
+  end
+  U->>RP: nhập mật khẩu mới + xác nhận (≥ 8 ký tự)
+  RP->>AC: POST /api/auth/reset-password { token, newPassword }
+  AC->>AC: ValidationPipe ResetPasswordDto (token ≤ 128, password 8–72)
+  AC->>AS: resetPassword(dto)
+  AS->>DB: SELECT token theo token_hash<br/>used_at IS NULL AND expires_at > now
+  alt không tìm thấy
+    AS-->>U: 400 "Link không hợp lệ hoặc đã hết hạn"
+  end
+  AS->>DB: UPDATE used_at = now<br/>WHERE id = ? AND used_at IS NULL
+  alt count ≠ 1 (request song song đã dùng token)
+    AS-->>U: 400 "Link đã được sử dụng"
+  end
+  AS->>AS: bcrypt.hash(newPassword, 10)
+  AS->>DB: UPDATE users SET password, last_update
+  AS->>DB: UPDATE refresh_tokens SET revoked_at = now<br/>WHERE user_id = ? AND revoked_at IS NULL
+  AS-->>U: 200 "Đặt lại mật khẩu thành công"
+  RP-->>U: màn hình hoàn tất → link sang /login
+```
+
+Điểm quan trọng:
+
+- Token bị **đánh dấu đã dùng trước khi đổi mật khẩu**, nên hai request đồng thời không thể dùng chung một link.
+- Đổi mật khẩu xong **thu hồi toàn bộ refresh token** của user → mọi thiết bị phải đăng nhập lại.
+- Access token cũ vẫn dùng được tối đa 15 phút (JWT không lưu trạng thái), sau đó phải refresh và sẽ thất bại vì refresh token đã bị thu hồi.
+- `users.password` luôn lưu bcrypt hash; mật khẩu mới tuân cùng giới hạn với `POST /api/auth/register` (8–72 ký tự).
+
+#### Cấu hình email (Resend)
+
+| Biến môi trường | Bắt buộc | Ý nghĩa |
+|---|---|---|
+| `RESEND_API_KEY` | có (để gửi thật) | API key Resend; thiếu key thì link được in ra log backend thay vì gửi mail |
+| `MAIL_FROM` | không | Địa chỉ gửi, dạng `Tên <email@domain>`; mặc định `StoryBubble <onboarding@resend.dev>` |
+| `FRONTEND_URL` | nên có | Gốc URL để ghép link reset; mặc định `http://localhost:3000` |
+
+Lưu ý khi triển khai:
+
+- `onboarding@resend.dev` là địa chỉ **chỉ để test**: Resend chỉ cho gửi tới chính email đăng ký tài khoản Resend, gửi tới người khác trả `403`.
+- Muốn gửi cho người dùng thật phải **verify domain** tại `resend.com/domains` rồi đặt `MAIL_FROM` bằng email thuộc domain đó.
+- Thiếu `FRONTEND_URL` ở production sẽ tạo link trỏ về `localhost` → email không dùng được.
+- Hiện chưa có rate limit cho `forgot-password`, nên cần chặn spam gửi mail ở tầng reverse proxy/WAF hoặc bổ sung throttler.
 
 ---
 
@@ -1076,7 +1197,7 @@ Các module API chính trong `src/lib/api/index.ts`:
 
 | Module | Chức năng |
 |---|---|
-| `authApi` | đăng ký, đăng nhập, logout, me |
+| `authApi` | đăng ký, đăng nhập, logout, me, quên / đặt lại mật khẩu |
 | `storiesApi` | danh sách, chi tiết, tạo/sửa/xoá, tăng view |
 | `chaptersApi` | danh sách, recent, chi tiết, tạo/sửa/xoá |
 | `genresApi` | CRUD thể loại |
@@ -1100,6 +1221,8 @@ Các module API chính trong `src/lib/api/index.ts`:
 | `/profile` | hồ sơ, tủ sách, lịch sử, bình luận của tôi |
 | `/notifications` | danh sách thông báo đầy đủ |
 | `/login`, `/register` | xác thực người dùng |
+| `/forgot-password` | nhập email để nhận link đặt lại mật khẩu |
+| `/reset-password?token=...` | đặt mật khẩu mới bằng token trong email |
 | `/admin/login` | đăng nhập quản trị |
 | `/admin/dashboard` | dashboard, users, thể loại, bình luận, thông báo, báo cáo |
 | `/admin/stories` | danh sách truyện quản trị |
@@ -1181,3 +1304,8 @@ flowchart TB
 - [x] Response thành công luôn có dạng `{ success, message, data }`.
 - [x] Lỗi Prisma `P2002` trả `409`, không gửi trùng response.
 - [x] Frontend không lồng `<Link>` trong `<button>`.
+- [x] `forgot-password` luôn trả cùng một thông báo, không lộ email có tồn tại.
+- [x] DB chỉ lưu `sha256(token)` của link đặt lại mật khẩu.
+- [x] Mỗi user chỉ có một link đặt lại còn hiệu lực; link cũ bị thu hồi khi yêu cầu mới.
+- [x] Token reset bị đánh dấu đã dùng trước khi ghi mật khẩu mới (chống dùng lại / chạy song song).
+- [x] Đặt lại mật khẩu thu hồi toàn bộ refresh token của user.

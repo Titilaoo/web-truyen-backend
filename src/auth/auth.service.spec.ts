@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from './auth.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { MailService } from '../mail/mail.service';
 
 describe('AuthService', () => {
   let service: AuthService;
@@ -15,7 +16,11 @@ describe('AuthService', () => {
         { provide: JwtService, useValue: {} },
         {
           provide: ConfigService,
-          useValue: { getOrThrow: jest.fn() },
+          useValue: { getOrThrow: jest.fn(), get: jest.fn() },
+        },
+        {
+          provide: MailService,
+          useValue: { sendPasswordResetEmail: jest.fn() },
         },
       ],
     }).compile();

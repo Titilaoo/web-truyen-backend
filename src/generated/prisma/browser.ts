@@ -53,6 +53,11 @@ export type reports = Prisma.reportsModel
  */
 export type refresh_tokens = Prisma.refresh_tokensModel
 /**
+ * Model password_reset_tokens
+ * 
+ */
+export type password_reset_tokens = Prisma.password_reset_tokensModel
+/**
  * Model history_reading
  * 
  */

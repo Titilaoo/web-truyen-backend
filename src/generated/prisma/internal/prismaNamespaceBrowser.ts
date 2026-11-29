@@ -58,6 +58,7 @@ export const ModelName = {
   users: 'users',
   reports: 'reports',
   refresh_tokens: 'refresh_tokens',
+  password_reset_tokens: 'password_reset_tokens',
   history_reading: 'history_reading',
   bookmarks: 'bookmarks',
   ratings: 'ratings',
@@ -184,6 +185,18 @@ export const Refresh_tokensScalarFieldEnum = {
 } as const
 
 export type Refresh_tokensScalarFieldEnum = (typeof Refresh_tokensScalarFieldEnum)[keyof typeof Refresh_tokensScalarFieldEnum]
+
+
+export const Password_reset_tokensScalarFieldEnum = {
+  id: 'id',
+  token_hash: 'token_hash',
+  user_id: 'user_id',
+  expires_at: 'expires_at',
+  used_at: 'used_at',
+  created_at: 'created_at'
+} as const
+
+export type Password_reset_tokensScalarFieldEnum = (typeof Password_reset_tokensScalarFieldEnum)[keyof typeof Password_reset_tokensScalarFieldEnum]
 
 
 export const History_readingScalarFieldEnum = {
@@ -389,6 +402,14 @@ export const refresh_tokensOrderByRelevanceFieldEnum = {
 } as const
 
 export type refresh_tokensOrderByRelevanceFieldEnum = (typeof refresh_tokensOrderByRelevanceFieldEnum)[keyof typeof refresh_tokensOrderByRelevanceFieldEnum]
+
+
+export const password_reset_tokensOrderByRelevanceFieldEnum = {
+  id: 'id',
+  token_hash: 'token_hash'
+} as const
+
+export type password_reset_tokensOrderByRelevanceFieldEnum = (typeof password_reset_tokensOrderByRelevanceFieldEnum)[keyof typeof password_reset_tokensOrderByRelevanceFieldEnum]
 
 
 export const history_readingOrderByRelevanceFieldEnum = {

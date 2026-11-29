@@ -251,6 +251,7 @@ export type usersWhereInput = {
   roles?: Prisma.XOR<Prisma.User_rolesScalarRelationFilter, Prisma.user_rolesWhereInput>
   statuses?: Prisma.XOR<Prisma.User_statusScalarRelationFilter, Prisma.user_statusWhereInput>
   refresh_tokens?: Prisma.Refresh_tokensListRelationFilter
+  password_reset_tokens?: Prisma.Password_reset_tokensListRelationFilter
   history_reading?: Prisma.History_readingListRelationFilter
   bookmarks?: Prisma.BookmarksListRelationFilter
   ratings?: Prisma.RatingsListRelationFilter
@@ -274,6 +275,7 @@ export type usersOrderByWithRelationInput = {
   roles?: Prisma.user_rolesOrderByWithRelationInput
   statuses?: Prisma.user_statusOrderByWithRelationInput
   refresh_tokens?: Prisma.refresh_tokensOrderByRelationAggregateInput
+  password_reset_tokens?: Prisma.password_reset_tokensOrderByRelationAggregateInput
   history_reading?: Prisma.history_readingOrderByRelationAggregateInput
   bookmarks?: Prisma.bookmarksOrderByRelationAggregateInput
   ratings?: Prisma.ratingsOrderByRelationAggregateInput
@@ -301,6 +303,7 @@ export type usersWhereUniqueInput = Prisma.AtLeast<{
   roles?: Prisma.XOR<Prisma.User_rolesScalarRelationFilter, Prisma.user_rolesWhereInput>
   statuses?: Prisma.XOR<Prisma.User_statusScalarRelationFilter, Prisma.user_statusWhereInput>
   refresh_tokens?: Prisma.Refresh_tokensListRelationFilter
+  password_reset_tokens?: Prisma.Password_reset_tokensListRelationFilter
   history_reading?: Prisma.History_readingListRelationFilter
   bookmarks?: Prisma.BookmarksListRelationFilter
   ratings?: Prisma.RatingsListRelationFilter
@@ -353,6 +356,7 @@ export type usersCreateInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -374,6 +378,7 @@ export type usersUncheckedCreateInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -394,6 +399,7 @@ export type usersUpdateInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -415,6 +421,7 @@ export type usersUncheckedUpdateInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -574,6 +581,20 @@ export type usersUpdateOneRequiredWithoutRefresh_tokensNestedInput = {
   upsert?: Prisma.usersUpsertWithoutRefresh_tokensInput
   connect?: Prisma.usersWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutRefresh_tokensInput, Prisma.usersUpdateWithoutRefresh_tokensInput>, Prisma.usersUncheckedUpdateWithoutRefresh_tokensInput>
+}
+
+export type usersCreateNestedOneWithoutPassword_reset_tokensInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutPassword_reset_tokensInput, Prisma.usersUncheckedCreateWithoutPassword_reset_tokensInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutPassword_reset_tokensInput
+  connect?: Prisma.usersWhereUniqueInput
+}
+
+export type usersUpdateOneRequiredWithoutPassword_reset_tokensNestedInput = {
+  create?: Prisma.XOR<Prisma.usersCreateWithoutPassword_reset_tokensInput, Prisma.usersUncheckedCreateWithoutPassword_reset_tokensInput>
+  connectOrCreate?: Prisma.usersCreateOrConnectWithoutPassword_reset_tokensInput
+  upsert?: Prisma.usersUpsertWithoutPassword_reset_tokensInput
+  connect?: Prisma.usersWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.usersUpdateToOneWithWhereWithoutPassword_reset_tokensInput, Prisma.usersUpdateWithoutPassword_reset_tokensInput>, Prisma.usersUncheckedUpdateWithoutPassword_reset_tokensInput>
 }
 
 export type usersCreateNestedOneWithoutHistory_readingInput = {
@@ -756,6 +777,7 @@ export type usersCreateWithoutReportsInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -776,6 +798,7 @@ export type usersUncheckedCreateWithoutReportsInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -800,6 +823,7 @@ export type usersCreateWithoutReviewed_reportsInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -820,6 +844,7 @@ export type usersUncheckedCreateWithoutReviewed_reportsInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -855,6 +880,7 @@ export type usersUpdateWithoutReportsInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -875,6 +901,7 @@ export type usersUncheckedUpdateWithoutReportsInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -905,6 +932,7 @@ export type usersUpdateWithoutReviewed_reportsInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -925,6 +953,7 @@ export type usersUncheckedUpdateWithoutReviewed_reportsInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -943,6 +972,7 @@ export type usersCreateWithoutRefresh_tokensInput = {
   password: string
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -963,6 +993,7 @@ export type usersUncheckedCreateWithoutRefresh_tokensInput = {
   password: string
   role_id: string
   status_id: string
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -998,6 +1029,7 @@ export type usersUpdateWithoutRefresh_tokensInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -1018,6 +1050,105 @@ export type usersUncheckedUpdateWithoutRefresh_tokensInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
+  bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
+  ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
+  comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUncheckedUpdateManyWithoutUsersNestedInput
+  source_notifications?: Prisma.notificationsUncheckedUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUncheckedUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUncheckedUpdateManyWithoutReviewerNestedInput
+}
+
+export type usersCreateWithoutPassword_reset_tokensInput = {
+  userName: string
+  email: string
+  avatar?: string | null
+  create_at: Date | string
+  last_update: Date | string
+  password: string
+  roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
+  statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
+  refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
+  bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
+  ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
+  comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsCreateNestedManyWithoutUsersInput
+  source_notifications?: Prisma.notificationsCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsCreateNestedManyWithoutReviewerInput
+}
+
+export type usersUncheckedCreateWithoutPassword_reset_tokensInput = {
+  idUser?: number
+  userName: string
+  email: string
+  avatar?: string | null
+  create_at: Date | string
+  last_update: Date | string
+  password: string
+  role_id: string
+  status_id: string
+  refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
+  bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
+  ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
+  comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
+  notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutUsersInput
+  source_notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutSource_userInput
+  reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReporterInput
+  reviewed_reports?: Prisma.reportsUncheckedCreateNestedManyWithoutReviewerInput
+}
+
+export type usersCreateOrConnectWithoutPassword_reset_tokensInput = {
+  where: Prisma.usersWhereUniqueInput
+  create: Prisma.XOR<Prisma.usersCreateWithoutPassword_reset_tokensInput, Prisma.usersUncheckedCreateWithoutPassword_reset_tokensInput>
+}
+
+export type usersUpsertWithoutPassword_reset_tokensInput = {
+  update: Prisma.XOR<Prisma.usersUpdateWithoutPassword_reset_tokensInput, Prisma.usersUncheckedUpdateWithoutPassword_reset_tokensInput>
+  create: Prisma.XOR<Prisma.usersCreateWithoutPassword_reset_tokensInput, Prisma.usersUncheckedCreateWithoutPassword_reset_tokensInput>
+  where?: Prisma.usersWhereInput
+}
+
+export type usersUpdateToOneWithWhereWithoutPassword_reset_tokensInput = {
+  where?: Prisma.usersWhereInput
+  data: Prisma.XOR<Prisma.usersUpdateWithoutPassword_reset_tokensInput, Prisma.usersUncheckedUpdateWithoutPassword_reset_tokensInput>
+}
+
+export type usersUpdateWithoutPassword_reset_tokensInput = {
+  userName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  create_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_update?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
+  statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
+  refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
+  bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
+  ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
+  comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
+  notifications?: Prisma.notificationsUpdateManyWithoutUsersNestedInput
+  source_notifications?: Prisma.notificationsUpdateManyWithoutSource_userNestedInput
+  reports?: Prisma.reportsUpdateManyWithoutReporterNestedInput
+  reviewed_reports?: Prisma.reportsUpdateManyWithoutReviewerNestedInput
+}
+
+export type usersUncheckedUpdateWithoutPassword_reset_tokensInput = {
+  idUser?: Prisma.IntFieldUpdateOperationsInput | number
+  userName?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  create_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_update?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  role_id?: Prisma.StringFieldUpdateOperationsInput | string
+  status_id?: Prisma.StringFieldUpdateOperationsInput | string
+  refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1038,6 +1169,7 @@ export type usersCreateWithoutHistory_readingInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
@@ -1058,6 +1190,7 @@ export type usersUncheckedCreateWithoutHistory_readingInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
@@ -1093,6 +1226,7 @@ export type usersUpdateWithoutHistory_readingInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
@@ -1113,6 +1247,7 @@ export type usersUncheckedUpdateWithoutHistory_readingInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1132,6 +1267,7 @@ export type usersCreateWithoutBookmarksInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
@@ -1152,6 +1288,7 @@ export type usersUncheckedCreateWithoutBookmarksInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
@@ -1187,6 +1324,7 @@ export type usersUpdateWithoutBookmarksInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
@@ -1207,6 +1345,7 @@ export type usersUncheckedUpdateWithoutBookmarksInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1226,6 +1365,7 @@ export type usersCreateWithoutRatingsInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsCreateNestedManyWithoutUsersInput
@@ -1246,6 +1386,7 @@ export type usersUncheckedCreateWithoutRatingsInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   comments?: Prisma.commentsUncheckedCreateNestedManyWithoutUsersInput
@@ -1281,6 +1422,7 @@ export type usersUpdateWithoutRatingsInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUpdateManyWithoutUsersNestedInput
@@ -1301,6 +1443,7 @@ export type usersUncheckedUpdateWithoutRatingsInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   comments?: Prisma.commentsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1320,6 +1463,7 @@ export type usersCreateWithoutCommentsInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -1340,6 +1484,7 @@ export type usersUncheckedCreateWithoutCommentsInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -1375,6 +1520,7 @@ export type usersUpdateWithoutCommentsInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -1395,6 +1541,7 @@ export type usersUncheckedUpdateWithoutCommentsInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1414,6 +1561,7 @@ export type usersCreateWithoutNotificationsInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -1434,6 +1582,7 @@ export type usersUncheckedCreateWithoutNotificationsInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -1458,6 +1607,7 @@ export type usersCreateWithoutSource_notificationsInput = {
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -1478,6 +1628,7 @@ export type usersUncheckedCreateWithoutSource_notificationsInput = {
   role_id: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -1513,6 +1664,7 @@ export type usersUpdateWithoutNotificationsInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -1533,6 +1685,7 @@ export type usersUncheckedUpdateWithoutNotificationsInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1563,6 +1716,7 @@ export type usersUpdateWithoutSource_notificationsInput = {
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -1583,6 +1737,7 @@ export type usersUncheckedUpdateWithoutSource_notificationsInput = {
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1601,6 +1756,7 @@ export type usersCreateWithoutRolesInput = {
   password: string
   statuses: Prisma.user_statusCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -1621,6 +1777,7 @@ export type usersUncheckedCreateWithoutRolesInput = {
   password: string
   status_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -1681,6 +1838,7 @@ export type usersCreateWithoutStatusesInput = {
   password: string
   roles: Prisma.user_rolesCreateNestedOneWithoutUsersInput
   refresh_tokens?: Prisma.refresh_tokensCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsCreateNestedManyWithoutUsersInput
@@ -1701,6 +1859,7 @@ export type usersUncheckedCreateWithoutStatusesInput = {
   password: string
   role_id: string
   refresh_tokens?: Prisma.refresh_tokensUncheckedCreateNestedManyWithoutUsersInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedCreateNestedManyWithoutUsersInput
   history_reading?: Prisma.history_readingUncheckedCreateNestedManyWithoutUsersInput
   bookmarks?: Prisma.bookmarksUncheckedCreateNestedManyWithoutUsersInput
   ratings?: Prisma.ratingsUncheckedCreateNestedManyWithoutUsersInput
@@ -1757,6 +1916,7 @@ export type usersUpdateWithoutRolesInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   statuses?: Prisma.user_statusUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -1777,6 +1937,7 @@ export type usersUncheckedUpdateWithoutRolesInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   status_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1818,6 +1979,7 @@ export type usersUpdateWithoutStatusesInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   roles?: Prisma.user_rolesUpdateOneRequiredWithoutUsersNestedInput
   refresh_tokens?: Prisma.refresh_tokensUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUpdateManyWithoutUsersNestedInput
@@ -1838,6 +2000,7 @@ export type usersUncheckedUpdateWithoutStatusesInput = {
   password?: Prisma.StringFieldUpdateOperationsInput | string
   role_id?: Prisma.StringFieldUpdateOperationsInput | string
   refresh_tokens?: Prisma.refresh_tokensUncheckedUpdateManyWithoutUsersNestedInput
+  password_reset_tokens?: Prisma.password_reset_tokensUncheckedUpdateManyWithoutUsersNestedInput
   history_reading?: Prisma.history_readingUncheckedUpdateManyWithoutUsersNestedInput
   bookmarks?: Prisma.bookmarksUncheckedUpdateManyWithoutUsersNestedInput
   ratings?: Prisma.ratingsUncheckedUpdateManyWithoutUsersNestedInput
@@ -1866,6 +2029,7 @@ export type usersUncheckedUpdateManyWithoutStatusesInput = {
 
 export type UsersCountOutputType = {
   refresh_tokens: number
+  password_reset_tokens: number
   history_reading: number
   bookmarks: number
   ratings: number
@@ -1878,6 +2042,7 @@ export type UsersCountOutputType = {
 
 export type UsersCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   refresh_tokens?: boolean | UsersCountOutputTypeCountRefresh_tokensArgs
+  password_reset_tokens?: boolean | UsersCountOutputTypeCountPassword_reset_tokensArgs
   history_reading?: boolean | UsersCountOutputTypeCountHistory_readingArgs
   bookmarks?: boolean | UsersCountOutputTypeCountBookmarksArgs
   ratings?: boolean | UsersCountOutputTypeCountRatingsArgs
@@ -1903,6 +2068,13 @@ export type UsersCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extens
  */
 export type UsersCountOutputTypeCountRefresh_tokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.refresh_tokensWhereInput
+}
+
+/**
+ * UsersCountOutputType without action
+ */
+export type UsersCountOutputTypeCountPassword_reset_tokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.password_reset_tokensWhereInput
 }
 
 /**
@@ -1975,6 +2147,7 @@ export type usersSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   roles?: boolean | Prisma.user_rolesDefaultArgs<ExtArgs>
   statuses?: boolean | Prisma.user_statusDefaultArgs<ExtArgs>
   refresh_tokens?: boolean | Prisma.users$refresh_tokensArgs<ExtArgs>
+  password_reset_tokens?: boolean | Prisma.users$password_reset_tokensArgs<ExtArgs>
   history_reading?: boolean | Prisma.users$history_readingArgs<ExtArgs>
   bookmarks?: boolean | Prisma.users$bookmarksArgs<ExtArgs>
   ratings?: boolean | Prisma.users$ratingsArgs<ExtArgs>
@@ -2005,6 +2178,7 @@ export type usersInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   roles?: boolean | Prisma.user_rolesDefaultArgs<ExtArgs>
   statuses?: boolean | Prisma.user_statusDefaultArgs<ExtArgs>
   refresh_tokens?: boolean | Prisma.users$refresh_tokensArgs<ExtArgs>
+  password_reset_tokens?: boolean | Prisma.users$password_reset_tokensArgs<ExtArgs>
   history_reading?: boolean | Prisma.users$history_readingArgs<ExtArgs>
   bookmarks?: boolean | Prisma.users$bookmarksArgs<ExtArgs>
   ratings?: boolean | Prisma.users$ratingsArgs<ExtArgs>
@@ -2022,6 +2196,7 @@ export type $usersPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     roles: Prisma.$user_rolesPayload<ExtArgs>
     statuses: Prisma.$user_statusPayload<ExtArgs>
     refresh_tokens: Prisma.$refresh_tokensPayload<ExtArgs>[]
+    password_reset_tokens: Prisma.$password_reset_tokensPayload<ExtArgs>[]
     history_reading: Prisma.$history_readingPayload<ExtArgs>[]
     bookmarks: Prisma.$bookmarksPayload<ExtArgs>[]
     ratings: Prisma.$ratingsPayload<ExtArgs>[]
@@ -2384,6 +2559,7 @@ export interface Prisma__usersClient<T, Null = never, ExtArgs extends runtime.Ty
   roles<T extends Prisma.user_rolesDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user_rolesDefaultArgs<ExtArgs>>): Prisma.Prisma__user_rolesClient<runtime.Types.Result.GetResult<Prisma.$user_rolesPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   statuses<T extends Prisma.user_statusDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.user_statusDefaultArgs<ExtArgs>>): Prisma.Prisma__user_statusClient<runtime.Types.Result.GetResult<Prisma.$user_statusPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   refresh_tokens<T extends Prisma.users$refresh_tokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$refresh_tokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$refresh_tokensPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  password_reset_tokens<T extends Prisma.users$password_reset_tokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$password_reset_tokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$password_reset_tokensPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   history_reading<T extends Prisma.users$history_readingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$history_readingArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$history_readingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   bookmarks<T extends Prisma.users$bookmarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$bookmarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$bookmarksPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   ratings<T extends Prisma.users$ratingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.users$ratingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ratingsPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2799,6 +2975,30 @@ export type users$refresh_tokensArgs<ExtArgs extends runtime.Types.Extensions.In
   take?: number
   skip?: number
   distinct?: Prisma.Refresh_tokensScalarFieldEnum | Prisma.Refresh_tokensScalarFieldEnum[]
+}
+
+/**
+ * users.password_reset_tokens
+ */
+export type users$password_reset_tokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the password_reset_tokens
+   */
+  select?: Prisma.password_reset_tokensSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the password_reset_tokens
+   */
+  omit?: Prisma.password_reset_tokensOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.password_reset_tokensInclude<ExtArgs> | null
+  where?: Prisma.password_reset_tokensWhereInput
+  orderBy?: Prisma.password_reset_tokensOrderByWithRelationInput | Prisma.password_reset_tokensOrderByWithRelationInput[]
+  cursor?: Prisma.password_reset_tokensWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.Password_reset_tokensScalarFieldEnum | Prisma.Password_reset_tokensScalarFieldEnum[]
 }
 
 /**

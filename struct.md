@@ -7,7 +7,7 @@ Tài liệu mô tả dự án full-stack gồm **Next.js frontend** và **NestJS
 - API prefix: `/api`, backend port `4000`
 - Frontend dev: `http://localhost:3000`
 
-> Cập nhật gần đây: bổ sung nhóm **Reports**, thông báo chương mới cho người lưu truyện, panel thông báo nổi dưới nút chuông, quy tắc xoá chương không làm đổi `last_updated` của truyện, và luồng **quên / đặt lại mật khẩu** qua email Resend.
+> Cập nhật gần đây: bổ sung nhóm **Reports**, thông báo chương mới cho người lưu truyện, panel thông báo nổi dưới nút chuông, quy tắc xoá chương không làm đổi `last_updated` của truyện, luồng **quên / đặt lại mật khẩu** qua email Resend, và **cổng mật khẩu `/gate`** (mục 20).
 
 ---
 
@@ -95,6 +95,8 @@ web-truyen/
 │  │  ├─ chapter/[id]/                trang đọc
 │  │  ├─ profile/                     hồ sơ, tủ sách, lịch sử
 │  │  ├─ notifications/               danh sách thông báo đầy đủ
+│  │  ├─ gate/                        cổng mật khẩu (trò ném bóng vào rổ)
+│  │  ├─ api/gate/                    cấp mã thử thách + nhận mật khẩu
 │  │  ├─ login/ register/ about/
 │  │  ├─ forgot-password/ reset-password/   quên & đặt lại mật khẩu
 │  │  └─ admin/
@@ -108,6 +110,9 @@ web-truyen/
 │  │  │  ├─ MainLayout.tsx
 │  │  │  └─ Footer.tsx
 │  │  ├─ auth/
+│  │  ├─ gate/
+│  │  │  ├─ BasketballGate.tsx        sân bóng, kéo thả ném số vào rổ
+│  │  │  └─ gate.module.css
 │  │  └─ story/
 │  ├─ features/                       tìm kiếm, lọc, đọc comic
 │  ├─ lib/api/
@@ -116,6 +121,8 @@ web-truyen/
 │  │  ├─ types.ts                     kiểu response backend
 │  │  ├─ mappers.ts
 │  │  └─ server.ts                    fetch phía server component
+│  ├─ proxy.ts                        middleware chặn toàn site khi chưa qua cổng
+│  ├─ lib/gate.ts                     ký / kiểm cookie cổng, mã thử thách
 │  ├─ providers/                      Redux Provider, React Query Provider
 │  ├─ redux/                          auth slice + store
 │  ├─ hooks/                          typed Redux hooks
@@ -1309,3 +1316,110 @@ flowchart TB
 - [x] Mỗi user chỉ có một link đặt lại còn hiệu lực; link cũ bị thu hồi khi yêu cầu mới.
 - [x] Token reset bị đánh dấu đã dùng trước khi ghi mật khẩu mới (chống dùng lại / chạy song song).
 - [x] Đặt lại mật khẩu thu hồi toàn bộ refresh token của user.
+
+---
+
+## 20. Cổng mật khẩu `/gate`
+
+Web đang ở chế độ nội bộ: muốn xem bất kỳ trang nào, người dùng phải mở cổng `/gate` và ném đúng 4 chữ số mật khẩu vào rổ. Mục này ghi lại **cách cổng chặn người lẻn vào**, tức là các lớp bảo vệ đang có trong code.
+
+### 20.1 File liên quan
+
+| File | Vai trò |
+|---|---|
+| `web-truyen/src/proxy.ts` | Middleware chạy trước **mọi** request; không có cookie hợp lệ thì đá về `/gate` |
+| `web-truyen/src/lib/gate.ts` | Ký / kiểm cookie bằng HMAC-SHA256, tạo và kiểm mã thử thách, so mật khẩu |
+| `web-truyen/src/app/api/gate/route.ts` | `GET` cấp mã thử thách, `POST` nhận mật khẩu + cấp cookie, đếm số lần sai |
+| `web-truyen/src/app/gate/page.tsx` | Trang cổng; chỉ gửi **độ dài** mật khẩu xuống trình duyệt |
+| `web-truyen/src/components/gate/BasketballGate.tsx` | Sân bóng, kéo thả ném số, nút xoá số, thông báo lỗi |
+
+Biến môi trường bắt buộc: `GATE_PASSWORD` (mật khẩu 4 số) và `GATE_SECRET` (khoá ký cookie). Thiếu một trong hai thì `gateConfigured()` trả `false`, cổng tự mở và có cảnh báo trong log — cố ý chọn "mở" để không khoá chết site.
+
+### 20.2 Luồng mở cổng
+
+```mermaid
+sequenceDiagram
+  participant U as Người dùng
+  participant P as proxy.ts
+  participant G as Trang /gate
+  participant A as API /api/gate
+
+  U->>P: GET /story/abc
+  P->>P: kiểm cookie gate_pass
+  alt không có / sai chữ ký / hết hạn
+    P-->>U: 307 → /gate?next=/story/abc
+  else hợp lệ
+    P-->>U: trả trang (kèm Cache-Control cho CDN)
+  end
+
+  U->>G: mở trang cổng
+  G->>A: GET /api/gate
+  A-->>G: challenge (ký HMAC, hạn 3 phút)
+  U->>G: ném đủ 4 số vào rổ
+  G->>A: POST /api/gate { password, challenge }
+  A->>A: kiểm challenge → kiểm hạn mức → so mật khẩu
+  alt đúng
+    A-->>G: 200 + Set-Cookie gate_pass (httpOnly)
+    G->>U: chuyển về ?next=
+  else sai
+    A-->>G: 401 { remaining }
+    G->>G: báo "Sai mật khẩu. Còn N lần thử."
+  end
+```
+
+### 20.3 Các lớp chống lẻn vào
+
+**1. Chặn ở server, không phải ở trình duyệt.** `proxy.ts` chạy trước khi trang được dựng. Sửa JS, tắt JS hay mở DevTools đều không qua được, vì quyết định cho vào nằm ở server.
+
+**2. Cookie có chữ ký, không thể tự tạo.** Cookie `gate_pass` có dạng `<exp>.<nonce>.<passwordTag>.<signature>`:
+
+- `signature` = HMAC-SHA256 của phần đầu, tính bằng `GATE_SECRET` — không biết khoá thì không tạo được chữ ký đúng.
+- `exp` là hạn dùng 30 ngày, quá hạn thì bị từ chối.
+- `passwordTag` = 16 ký tự đầu của SHA-256 mật khẩu hiện tại → **đổi `GATE_PASSWORD` là mọi cookie cũ mất hiệu lực ngay**.
+- Cookie đặt `httpOnly` (JS không đọc được), `sameSite=lax`, `secure` khi chạy production.
+
+**3. Mật khẩu không bao giờ đi xuống trình duyệt.** Server chỉ gửi `length` = số ký tự. So sánh mật khẩu dùng vòng lặp thời gian hằng (`diff |= a[i] ^ b[i]`) để không lộ thông tin qua thời gian phản hồi. Chữ ký cũng so theo cách này.
+
+**4. Mỗi lần thử phải kèm mã thử thách dùng một lần.** `GET /api/gate` cấp một mã ký HMAC gồm thời điểm cấp + nonce:
+
+- Mã có hạn **3 phút**.
+- Mã phải "già" ít nhất **1,5 giây** mới dùng được → gửi ngay lập tức bị trả `too_soon`, nên một script không thể bắn liên tiếp.
+- Mỗi nonce chỉ dùng một lần, lần thứ hai trả `challenge_used`; danh sách nonce đã dùng tự dọn khi hết hạn.
+- Không có mã, hoặc chữ ký sai: trả `challenge_invalid`.
+
+Nhờ vậy, một request trơ (curl, Postman) **không đủ** để thử mật khẩu.
+
+**5. Giới hạn số lần sai.** Trong `route.ts`:
+
+- `MAX_ATTEMPTS = 8` lần sai / 10 phút cho một khoá.
+- `GLOBAL_MAX_ATTEMPTS = 30` lần sai / 10 phút cho cả site (trần chung).
+- Vượt hạn mức: trả `429` kèm header `retry-after` (số giây phải chờ).
+- Mỗi lần sai trả thêm `remaining` để cổng báo còn bao nhiêu lượt.
+- Đăng nhập đúng thì **xoá bộ đếm** của cả khoá riêng lẫn trần chung.
+
+**6. Không tin `x-forwarded-for` theo mặc định.** Header này do người gửi tự đặt, tin nó là đổi IP giả để dò vô hạn. Vì vậy `clientKey()` chỉ đọc IP khi `TRUST_PROXY=1`; nếu không, mọi người dùng chung khoá `*` và bộ đếm chỉ cộng **một lần** cho mỗi lần sai (biến `shared`), tránh đếm đôi làm khoá sớm hơn dự kiến.
+
+**7. Chống open-redirect ở `?next=`.** `safeTarget()` chỉ nhận đường dẫn nội bộ bắt đầu bằng `/` và không phải `//...`, không phải chính `/gate`. Nhờ vậy không thể lợi dụng cổng để đẩy người dùng sang site khác.
+
+**8. Không lộ mật khẩu qua phản hồi.** Sai mật khẩu chỉ trả `wrong_password` + số lượt còn lại, không trả về ký tự đúng/sai từng vị trí, không trả mật khẩu hay `passwordTag`.
+
+### 20.4 Bảng phản hồi của `/api/gate`
+
+| Tình huống | Status | `error` |
+|---|---|---|
+| Cấp mã thử thách | 200 | — (`challenge`) |
+| Thiếu `GATE_PASSWORD` / `GATE_SECRET` | 500 | `gate_not_configured` |
+| Body không phải JSON | 400 | `invalid_body` |
+| Không có mã / mã sai chữ ký / hết hạn | 400 | `challenge_invalid` |
+| Gửi trước 1,5 giây | 400 | `too_soon` |
+| Dùng lại mã | 400 | `challenge_used` |
+| Sai mật khẩu | 401 | `wrong_password` (+ `remaining`) |
+| Quá số lần sai | 429 | `too_many_attempts` (+ `retry-after`) |
+| Đúng mật khẩu | 200 | — (kèm `Set-Cookie`) |
+
+### 20.5 Điểm cần lưu ý
+
+- Bộ đếm nằm trong RAM của module (`Map`). Khởi động lại server, hoặc chạy nhiều instance, thì bộ đếm về 0 — nên giới hạn này chỉ là lớp chặn tạm, không phải hàng rào tuyệt đối.
+- Khi **chưa** đặt `TRUST_PROXY=1`, bộ đếm là toàn site: ai đó ném sai 8 lần sẽ khoá cổng 10 phút cho **mọi người**. Đặt `TRUST_PROXY=1` khi frontend thật sự chạy sau proxy tin cậy để tách theo IP.
+- `matcher` trong `proxy.ts` bỏ qua mọi URL có dấu chấm (`.*\..*`) để không chặn file tĩnh. Đây là kẽ hở đã biết: đường dẫn chứa dấu chấm có thể không bị kiểm cổng. Nếu cần siết, đổi matcher sang danh sách đuôi file cụ thể (`.*\.(?:png|jpg|svg|ico|css|js|txt|xml)$`) và khai báo lại.
+- Trang `/gate` và `/api/gate` không bị chặn (nếu chặn thì không ai mở được cổng), và `/gate` đặt `robots: noindex`.

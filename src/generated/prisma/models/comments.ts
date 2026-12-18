@@ -28,10 +28,14 @@ export type AggregateComments = {
 
 export type CommentsAvgAggregateOutputType = {
   user_id: number | null
+  position: number | null
+  position_x: number | null
 }
 
 export type CommentsSumAggregateOutputType = {
   user_id: number | null
+  position: number | null
+  position_x: number | null
 }
 
 export type CommentsMinAggregateOutputType = {
@@ -41,6 +45,8 @@ export type CommentsMinAggregateOutputType = {
   chapter_id: string | null
   parent_id: string | null
   content: string | null
+  position: number | null
+  position_x: number | null
   created_at: Date | null
 }
 
@@ -51,6 +57,8 @@ export type CommentsMaxAggregateOutputType = {
   chapter_id: string | null
   parent_id: string | null
   content: string | null
+  position: number | null
+  position_x: number | null
   created_at: Date | null
 }
 
@@ -61,6 +69,8 @@ export type CommentsCountAggregateOutputType = {
   chapter_id: number
   parent_id: number
   content: number
+  position: number
+  position_x: number
   created_at: number
   _all: number
 }
@@ -68,10 +78,14 @@ export type CommentsCountAggregateOutputType = {
 
 export type CommentsAvgAggregateInputType = {
   user_id?: true
+  position?: true
+  position_x?: true
 }
 
 export type CommentsSumAggregateInputType = {
   user_id?: true
+  position?: true
+  position_x?: true
 }
 
 export type CommentsMinAggregateInputType = {
@@ -81,6 +95,8 @@ export type CommentsMinAggregateInputType = {
   chapter_id?: true
   parent_id?: true
   content?: true
+  position?: true
+  position_x?: true
   created_at?: true
 }
 
@@ -91,6 +107,8 @@ export type CommentsMaxAggregateInputType = {
   chapter_id?: true
   parent_id?: true
   content?: true
+  position?: true
+  position_x?: true
   created_at?: true
 }
 
@@ -101,6 +119,8 @@ export type CommentsCountAggregateInputType = {
   chapter_id?: true
   parent_id?: true
   content?: true
+  position?: true
+  position_x?: true
   created_at?: true
   _all?: true
 }
@@ -198,6 +218,8 @@ export type CommentsGroupByOutputType = {
   chapter_id: string | null
   parent_id: string | null
   content: string
+  position: number | null
+  position_x: number | null
   created_at: Date
   _count: CommentsCountAggregateOutputType | null
   _avg: CommentsAvgAggregateOutputType | null
@@ -231,6 +253,8 @@ export type commentsWhereInput = {
   chapter_id?: Prisma.StringNullableFilter<"comments"> | string | null
   parent_id?: Prisma.StringNullableFilter<"comments"> | string | null
   content?: Prisma.StringFilter<"comments"> | string
+  position?: Prisma.IntNullableFilter<"comments"> | number | null
+  position_x?: Prisma.IntNullableFilter<"comments"> | number | null
   created_at?: Prisma.DateTimeFilter<"comments"> | Date | string
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   stories?: Prisma.XOR<Prisma.StoriesScalarRelationFilter, Prisma.storiesWhereInput>
@@ -247,6 +271,8 @@ export type commentsOrderByWithRelationInput = {
   chapter_id?: Prisma.SortOrderInput | Prisma.SortOrder
   parent_id?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
+  position_x?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   users?: Prisma.usersOrderByWithRelationInput
   stories?: Prisma.storiesOrderByWithRelationInput
@@ -267,6 +293,8 @@ export type commentsWhereUniqueInput = Prisma.AtLeast<{
   chapter_id?: Prisma.StringNullableFilter<"comments"> | string | null
   parent_id?: Prisma.StringNullableFilter<"comments"> | string | null
   content?: Prisma.StringFilter<"comments"> | string
+  position?: Prisma.IntNullableFilter<"comments"> | number | null
+  position_x?: Prisma.IntNullableFilter<"comments"> | number | null
   created_at?: Prisma.DateTimeFilter<"comments"> | Date | string
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
   stories?: Prisma.XOR<Prisma.StoriesScalarRelationFilter, Prisma.storiesWhereInput>
@@ -283,6 +311,8 @@ export type commentsOrderByWithAggregationInput = {
   chapter_id?: Prisma.SortOrderInput | Prisma.SortOrder
   parent_id?: Prisma.SortOrderInput | Prisma.SortOrder
   content?: Prisma.SortOrder
+  position?: Prisma.SortOrderInput | Prisma.SortOrder
+  position_x?: Prisma.SortOrderInput | Prisma.SortOrder
   created_at?: Prisma.SortOrder
   _count?: Prisma.commentsCountOrderByAggregateInput
   _avg?: Prisma.commentsAvgOrderByAggregateInput
@@ -301,12 +331,16 @@ export type commentsScalarWhereWithAggregatesInput = {
   chapter_id?: Prisma.StringNullableWithAggregatesFilter<"comments"> | string | null
   parent_id?: Prisma.StringNullableWithAggregatesFilter<"comments"> | string | null
   content?: Prisma.StringWithAggregatesFilter<"comments"> | string
+  position?: Prisma.IntNullableWithAggregatesFilter<"comments"> | number | null
+  position_x?: Prisma.IntNullableWithAggregatesFilter<"comments"> | number | null
   created_at?: Prisma.DateTimeWithAggregatesFilter<"comments"> | Date | string
 }
 
 export type commentsCreateInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutCommentsInput
   stories: Prisma.storiesCreateNestedOneWithoutCommentsInput
@@ -323,6 +357,8 @@ export type commentsUncheckedCreateInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   replies?: Prisma.commentsUncheckedCreateNestedManyWithoutParentInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutCommentsInput
@@ -331,6 +367,8 @@ export type commentsUncheckedCreateInput = {
 export type commentsUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutCommentsNestedInput
   stories?: Prisma.storiesUpdateOneRequiredWithoutCommentsNestedInput
@@ -347,6 +385,8 @@ export type commentsUncheckedUpdateInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.commentsUncheckedUpdateManyWithoutParentNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutCommentsNestedInput
@@ -359,12 +399,16 @@ export type commentsCreateManyInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
 }
 
 export type commentsUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -375,6 +419,8 @@ export type commentsUncheckedUpdateManyInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -406,11 +452,15 @@ export type commentsCountOrderByAggregateInput = {
   chapter_id?: Prisma.SortOrder
   parent_id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  position_x?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type commentsAvgOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  position_x?: Prisma.SortOrder
 }
 
 export type commentsMaxOrderByAggregateInput = {
@@ -420,6 +470,8 @@ export type commentsMaxOrderByAggregateInput = {
   chapter_id?: Prisma.SortOrder
   parent_id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  position_x?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
@@ -430,11 +482,15 @@ export type commentsMinOrderByAggregateInput = {
   chapter_id?: Prisma.SortOrder
   parent_id?: Prisma.SortOrder
   content?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  position_x?: Prisma.SortOrder
   created_at?: Prisma.SortOrder
 }
 
 export type commentsSumOrderByAggregateInput = {
   user_id?: Prisma.SortOrder
+  position?: Prisma.SortOrder
+  position_x?: Prisma.SortOrder
 }
 
 export type commentsCreateNestedManyWithoutChaptersInput = {
@@ -640,6 +696,8 @@ export type commentsUpdateOneWithoutNotificationsNestedInput = {
 export type commentsCreateWithoutChaptersInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutCommentsInput
   stories: Prisma.storiesCreateNestedOneWithoutCommentsInput
@@ -654,6 +712,8 @@ export type commentsUncheckedCreateWithoutChaptersInput = {
   story_id: string
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   replies?: Prisma.commentsUncheckedCreateNestedManyWithoutParentInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutCommentsInput
@@ -695,12 +755,16 @@ export type commentsScalarWhereInput = {
   chapter_id?: Prisma.StringNullableFilter<"comments"> | string | null
   parent_id?: Prisma.StringNullableFilter<"comments"> | string | null
   content?: Prisma.StringFilter<"comments"> | string
+  position?: Prisma.IntNullableFilter<"comments"> | number | null
+  position_x?: Prisma.IntNullableFilter<"comments"> | number | null
   created_at?: Prisma.DateTimeFilter<"comments"> | Date | string
 }
 
 export type commentsCreateWithoutStoriesInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutCommentsInput
   chapters?: Prisma.chaptersCreateNestedOneWithoutCommentsInput
@@ -715,6 +779,8 @@ export type commentsUncheckedCreateWithoutStoriesInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   replies?: Prisma.commentsUncheckedCreateNestedManyWithoutParentInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutCommentsInput
@@ -749,6 +815,8 @@ export type commentsUpdateManyWithWhereWithoutStoriesInput = {
 export type commentsCreateWithoutUsersInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   stories: Prisma.storiesCreateNestedOneWithoutCommentsInput
   chapters?: Prisma.chaptersCreateNestedOneWithoutCommentsInput
@@ -763,6 +831,8 @@ export type commentsUncheckedCreateWithoutUsersInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   replies?: Prisma.commentsUncheckedCreateNestedManyWithoutParentInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutCommentsInput
@@ -797,6 +867,8 @@ export type commentsUpdateManyWithWhereWithoutUsersInput = {
 export type commentsCreateWithoutRepliesInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutCommentsInput
   stories: Prisma.storiesCreateNestedOneWithoutCommentsInput
@@ -812,6 +884,8 @@ export type commentsUncheckedCreateWithoutRepliesInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutCommentsInput
 }
@@ -824,6 +898,8 @@ export type commentsCreateOrConnectWithoutRepliesInput = {
 export type commentsCreateWithoutParentInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutCommentsInput
   stories: Prisma.storiesCreateNestedOneWithoutCommentsInput
@@ -838,6 +914,8 @@ export type commentsUncheckedCreateWithoutParentInput = {
   story_id: string
   chapter_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   replies?: Prisma.commentsUncheckedCreateNestedManyWithoutParentInput
   notifications?: Prisma.notificationsUncheckedCreateNestedManyWithoutCommentsInput
@@ -867,6 +945,8 @@ export type commentsUpdateToOneWithWhereWithoutRepliesInput = {
 export type commentsUpdateWithoutRepliesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutCommentsNestedInput
   stories?: Prisma.storiesUpdateOneRequiredWithoutCommentsNestedInput
@@ -882,6 +962,8 @@ export type commentsUncheckedUpdateWithoutRepliesInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutCommentsNestedInput
 }
@@ -905,6 +987,8 @@ export type commentsUpdateManyWithWhereWithoutParentInput = {
 export type commentsCreateWithoutNotificationsInput = {
   id: string
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   users: Prisma.usersCreateNestedOneWithoutCommentsInput
   stories: Prisma.storiesCreateNestedOneWithoutCommentsInput
@@ -920,6 +1004,8 @@ export type commentsUncheckedCreateWithoutNotificationsInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
   replies?: Prisma.commentsUncheckedCreateNestedManyWithoutParentInput
 }
@@ -943,6 +1029,8 @@ export type commentsUpdateToOneWithWhereWithoutNotificationsInput = {
 export type commentsUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutCommentsNestedInput
   stories?: Prisma.storiesUpdateOneRequiredWithoutCommentsNestedInput
@@ -958,6 +1046,8 @@ export type commentsUncheckedUpdateWithoutNotificationsInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.commentsUncheckedUpdateManyWithoutParentNestedInput
 }
@@ -968,12 +1058,16 @@ export type commentsCreateManyChaptersInput = {
   story_id: string
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
 }
 
 export type commentsUpdateWithoutChaptersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutCommentsNestedInput
   stories?: Prisma.storiesUpdateOneRequiredWithoutCommentsNestedInput
@@ -988,6 +1082,8 @@ export type commentsUncheckedUpdateWithoutChaptersInput = {
   story_id?: Prisma.StringFieldUpdateOperationsInput | string
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.commentsUncheckedUpdateManyWithoutParentNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutCommentsNestedInput
@@ -999,6 +1095,8 @@ export type commentsUncheckedUpdateManyWithoutChaptersInput = {
   story_id?: Prisma.StringFieldUpdateOperationsInput | string
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1008,12 +1106,16 @@ export type commentsCreateManyStoriesInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
 }
 
 export type commentsUpdateWithoutStoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutCommentsNestedInput
   chapters?: Prisma.chaptersUpdateOneWithoutCommentsNestedInput
@@ -1028,6 +1130,8 @@ export type commentsUncheckedUpdateWithoutStoriesInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.commentsUncheckedUpdateManyWithoutParentNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutCommentsNestedInput
@@ -1039,6 +1143,8 @@ export type commentsUncheckedUpdateManyWithoutStoriesInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1048,12 +1154,16 @@ export type commentsCreateManyUsersInput = {
   chapter_id?: string | null
   parent_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
 }
 
 export type commentsUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   stories?: Prisma.storiesUpdateOneRequiredWithoutCommentsNestedInput
   chapters?: Prisma.chaptersUpdateOneWithoutCommentsNestedInput
@@ -1068,6 +1178,8 @@ export type commentsUncheckedUpdateWithoutUsersInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.commentsUncheckedUpdateManyWithoutParentNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutCommentsNestedInput
@@ -1079,6 +1191,8 @@ export type commentsUncheckedUpdateManyWithoutUsersInput = {
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parent_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1088,12 +1202,16 @@ export type commentsCreateManyParentInput = {
   story_id: string
   chapter_id?: string | null
   content: string
+  position?: number | null
+  position_x?: number | null
   created_at?: Date | string
 }
 
 export type commentsUpdateWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   users?: Prisma.usersUpdateOneRequiredWithoutCommentsNestedInput
   stories?: Prisma.storiesUpdateOneRequiredWithoutCommentsNestedInput
@@ -1108,6 +1226,8 @@ export type commentsUncheckedUpdateWithoutParentInput = {
   story_id?: Prisma.StringFieldUpdateOperationsInput | string
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   replies?: Prisma.commentsUncheckedUpdateManyWithoutParentNestedInput
   notifications?: Prisma.notificationsUncheckedUpdateManyWithoutCommentsNestedInput
@@ -1119,6 +1239,8 @@ export type commentsUncheckedUpdateManyWithoutParentInput = {
   story_id?: Prisma.StringFieldUpdateOperationsInput | string
   chapter_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   content?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  position_x?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   created_at?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -1169,6 +1291,8 @@ export type commentsSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   chapter_id?: boolean
   parent_id?: boolean
   content?: boolean
+  position?: boolean
+  position_x?: boolean
   created_at?: boolean
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   stories?: boolean | Prisma.storiesDefaultArgs<ExtArgs>
@@ -1188,10 +1312,12 @@ export type commentsSelectScalar = {
   chapter_id?: boolean
   parent_id?: boolean
   content?: boolean
+  position?: boolean
+  position_x?: boolean
   created_at?: boolean
 }
 
-export type commentsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "story_id" | "chapter_id" | "parent_id" | "content" | "created_at", ExtArgs["result"]["comments"]>
+export type commentsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "user_id" | "story_id" | "chapter_id" | "parent_id" | "content" | "position" | "position_x" | "created_at", ExtArgs["result"]["comments"]>
 export type commentsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
   stories?: boolean | Prisma.storiesDefaultArgs<ExtArgs>
@@ -1219,6 +1345,8 @@ export type $commentsPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     chapter_id: string | null
     parent_id: string | null
     content: string
+    position: number | null
+    position_x: number | null
     created_at: Date
   }, ExtArgs["result"]["comments"]>
   composites: {}
@@ -1601,6 +1729,8 @@ export interface commentsFieldRefs {
   readonly chapter_id: Prisma.FieldRef<"comments", 'String'>
   readonly parent_id: Prisma.FieldRef<"comments", 'String'>
   readonly content: Prisma.FieldRef<"comments", 'String'>
+  readonly position: Prisma.FieldRef<"comments", 'Int'>
+  readonly position_x: Prisma.FieldRef<"comments", 'Int'>
   readonly created_at: Prisma.FieldRef<"comments", 'DateTime'>
 }
     

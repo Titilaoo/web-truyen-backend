@@ -259,6 +259,10 @@ model comments {
   chapter_id String?  @db.VarChar(50)
   parent_id  String?  @db.VarChar(50)
   content    String   @db.Text
+  // Vị trí đọc (phần trăm chiều dài chương) lúc người dùng bình luận, dùng cho bình luận nổi
+  position   Int?
+  // Vị trí ngang (phần trăm chiều rộng vùng đọc) khi bình luận bằng chuột phải
+  position_x Int?
   created_at DateTime @default(now()) @db.DateTime(0)
 
   users    users     @relation(fields: [user_id], references: [idUser], onDelete: Cascade, onUpdate: NoAction, map: "comments_ibfk_1")

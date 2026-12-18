@@ -26,6 +26,8 @@ const COMMENT_REPLY_SELECT = {
   content: true,
   parent_id: true,
   chapter_id: true,
+  position: true,
+  position_x: true,
   created_at: true,
   users: { select: COMMENT_USER_SELECT },
 } as const;
@@ -35,6 +37,8 @@ const COMMENT_SELECT = {
   content: true,
   parent_id: true,
   chapter_id: true,
+  position: true,
+  position_x: true,
   created_at: true,
   users: { select: COMMENT_USER_SELECT },
   replies: {
@@ -204,6 +208,28 @@ export class CommentsService {
       chapterId = (await this.resolveChapter(chapterId, story.id)).id;
     }
 
+    // Bình luận trực tiếp trên trang truyện (có vị trí ngang): tối đa 5 lần / user / chương
+    if (
+      !createCommentDto.parentId &&
+      chapterId &&
+      createCommentDto.positionX !== undefined
+    ) {
+      const inlineCount = await this.prisma.comments.count({
+        where: {
+          user_id: user.idUser,
+          chapter_id: chapterId,
+          parent_id: null,
+          position_x: { not: null },
+        },
+      });
+
+      if (inlineCount >= 5) {
+        throw new ForbiddenException(
+          'Bạn chỉ được bình luận trực tiếp tối đa 5 lần mỗi chương',
+        );
+      }
+    }
+
     if (createCommentDto.parentId) {
       const parent = await this.prisma.comments.findUnique({
         where: { id: createCommentDto.parentId },
@@ -249,6 +275,8 @@ export class CommentsService {
         chapter_id: chapterId,
         parent_id: createCommentDto.parentId ?? null,
         content,
+        position: createCommentDto.position ?? null,
+        position_x: createCommentDto.positionX ?? null,
       },
       select: COMMENT_SELECT,
     });
@@ -413,6 +441,8 @@ export class CommentsService {
       content: comment.content,
       parentId: comment.parent_id,
       chapterId: comment.chapter_id,
+      position: comment.position,
+      positionX: comment.position_x,
       createdAt: comment.created_at,
       user: this.toUserResponse(comment.users),
     };
@@ -424,6 +454,8 @@ export class CommentsService {
       content: reply.content,
       parentId: reply.parent_id,
       chapterId: reply.chapter_id,
+      position: reply.position,
+      positionX: reply.position_x,
       createdAt: reply.created_at,
       user: this.toUserResponse(reply.users),
     };

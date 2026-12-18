@@ -240,6 +240,8 @@ export const CommentsScalarFieldEnum = {
   chapter_id: 'chapter_id',
   parent_id: 'parent_id',
   content: 'content',
+  position: 'position',
+  position_x: 'position_x',
   created_at: 'created_at'
 } as const
 

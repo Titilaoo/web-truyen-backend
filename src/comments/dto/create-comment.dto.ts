@@ -1,8 +1,12 @@
+import { Type } from 'class-transformer';
 import {
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
 } from 'class-validator';
 
 export class CreateCommentDto {
@@ -22,4 +26,20 @@ export class CreateCommentDto {
   @IsString()
   @MaxLength(50)
   parentId?: string;
+
+  // Vị trí đọc trong chương (phần trăm 0-100) lúc bình luận
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  position?: number;
+
+  // Vị trí ngang trong vùng đọc (phần trăm 0-100) khi bình luận bằng chuột phải
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  @Max(100)
+  positionX?: number;
 }
